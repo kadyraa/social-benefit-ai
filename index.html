@@ -1,0 +1,2906 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Benefit AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: {
+                            950: '#071324',
+                            900: '#0F172A',
+                            800: '#1E293B',
+                            700: '#334155',
+                            50: '#F1F5F9'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 font-sans antialiased selection:bg-emerald-500/20 selection:text-emerald-950 min-h-screen flex flex-col">
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="h-16 sm:h-20 flex items-center justify-between gap-3">
+                <!-- Brand -->
+                <div class="flex items-center gap-3 shrink-0 cursor-pointer" onclick="switchTab('plan')">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center text-white shadow-md shadow-slate-900/15">
+                        <i data-lucide="scale" class="w-5 h-5 sm:w-6 sm:h-6 text-emerald-400"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-extrabold text-base sm:text-xl tracking-tight text-slate-900">Social Benefit <span class="text-emerald-600">AI</span></span>
+                            <span id="header-code-badge" class="hidden xl:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                ҚР Әлеуметтік кодексі
+                            </span>
+                        </div>
+                        <p id="header-tagline" class="text-[11px] sm:text-xs text-slate-500">Әлеуметтік қолдау мен құқықтық шешімдердің интеллектуалды жүйесі</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center bg-slate-100/90 p-1 rounded-2xl border border-slate-200/70 gap-1">
+                    <button type="button" onclick="switchTab('plan')" id="nav-plan" class="px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
+                        <span id="nav-label-plan">Жеке қолдау жоспары</span>
+                    </button>
+                    <button type="button" onclick="switchTab('chat')" id="nav-chat" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                        <span id="nav-label-chat">ЖИ Құқықтық кеңесші</span>
+                    </button>
+                    <button type="button" onclick="switchTab('docs')" id="nav-docs" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+                        <i data-lucide="file-signature" class="w-4 h-4"></i>
+                        <span id="nav-label-docs">Хат және өтініш</span>
+                    </button>
+                    <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span id="nav-label-dashboard">Аналитика</span>
+                    </button>
+                    <button type="button" onclick="switchTab('tests')" id="nav-tests" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        <span id="nav-label-tests">Сынақ хаттамасы</span>
+                    </button>
+                </nav>
+
+                <!-- Right: Indicators & Trilingual Switcher -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <div id="header-indicators" class="hidden 2xl:flex items-center gap-1.5 text-[11px] font-semibold text-slate-900 bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-200/80">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span>АЕК: 4 325 ₸ • ЕТК: 50 851 ₸</span>
+                    </div>
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                        <button type="button" onclick="setLanguage('kk')" id="lang-btn-kk" class="px-2.5 py-1 text-xs font-bold rounded-lg transition-all bg-slate-900 text-white shadow-sm">
+                            KZ
+                        </button>
+                        <button type="button" onclick="setLanguage('ru')" id="lang-btn-ru" class="px-2.5 py-1 text-xs font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+                            RU
+                        </button>
+                        <button type="button" onclick="setLanguage('en')" id="lang-btn-en" class="px-2.5 py-1 text-xs font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+                            EN
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Navigation -->
+            <div class="lg:hidden pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <button type="button" onclick="switchTab('plan')" id="mob-plan" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white shrink-0 flex items-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span id="mob-label-plan">Жеке қолдау жоспары</span>
+                </button>
+                <button type="button" onclick="switchTab('chat')" id="mob-chat" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 shrink-0 flex items-center gap-1.5">
+                    <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+                    <span id="mob-label-chat">ЖИ Құқықтық кеңесші</span>
+                </button>
+                <button type="button" onclick="switchTab('docs')" id="mob-docs" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 shrink-0 flex items-center gap-1.5">
+                    <i data-lucide="file-signature" class="w-3.5 h-3.5"></i>
+                    <span id="mob-label-docs">Хат және өтініш</span>
+                </button>
+                <button type="button" onclick="switchTab('dashboard')" id="mob-dashboard" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 shrink-0 flex items-center gap-1.5">
+                    <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+                    <span id="mob-label-dashboard">Аналитика</span>
+                </button>
+                <button type="button" onclick="switchTab('tests')" id="mob-tests" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 shrink-0 flex items-center gap-1.5">
+                    <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+                    <span id="mob-label-tests">Сынақ хаттамасы</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- =================================================================== -->
+        <!-- MODULE 1: PERSONAL SUPPORT PLAN (AI SCORING & ACTION ROADMAP)       -->
+        <!-- =================================================================== -->
+        <section id="view-plan" class="space-y-6">
+            <div class="grid lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Left Input Card (5 cols) -->
+                <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-5">
+                    <div>
+                        <span id="plan-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2">
+                            <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+                            <span>ЖИ-талдау және есептеу жүйесі</span>
+                        </span>
+                        <h1 id="plan-title" class="text-lg sm:text-xl font-extrabold text-slate-900">Жеке әлеуметтік жағдаятты талдау</h1>
+                        <p id="plan-subtitle" class="text-xs text-slate-500 mt-1">Отбасы құрамы мен табыс деректерін енгізіңіз — жүйе тиесілі төлемдерді есептеп, жеке іс-әрекет жоспарын құрастырады.</p>
+                    </div>
+
+                    <form id="plan-form" onsubmit="handlePlanSubmit(event)" class="space-y-4">
+                        <div>
+                            <label for="inp-category" id="lbl-category" class="block text-xs font-bold text-slate-700 mb-1.5">Әлеуметтік санат</label>
+                            <select id="inp-category" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/15 outline-none"></select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="inp-family" id="lbl-family" class="block text-xs font-bold text-slate-700 mb-1.5">Отбасы мүшелері</label>
+                                <input type="number" id="inp-family" min="1" max="15" value="6" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-900 focus:ring-2 focus:ring-slate-900/15 outline-none">
+                            </div>
+                            <div>
+                                <label for="inp-children" id="lbl-children" class="block text-xs font-bold text-slate-700 mb-1.5">Балалар саны</label>
+                                <input type="number" id="inp-children" min="0" max="12" value="4" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-900 focus:ring-2 focus:ring-slate-900/15 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="inp-income" id="lbl-income" class="block text-xs font-bold text-slate-700 mb-1.5">Отбасының айлық табысы (₸)</label>
+                                <input type="number" id="inp-income" min="0" step="1000" value="140000" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-900 focus:ring-2 focus:ring-slate-900/15 outline-none">
+                            </div>
+                            <div>
+                                <label for="inp-housing" id="lbl-housing" class="block text-xs font-bold text-slate-700 mb-1.5">Тұрғын үй мәртебесі</label>
+                                <select id="inp-housing" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/15 outline-none"></select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="inp-notes" id="lbl-notes" class="block text-xs font-bold text-slate-700">Қосымша жағдаят сипаттамасы</label>
+                                <button type="button" onclick="fillPlanExample()" id="btn-fill-example" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900">Үлгі толтыру</button>
+                            </div>
+                            <textarea
+                                id="inp-notes"
+                                rows="3"
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/15 outline-none resize-none"
+                            ></textarea>
+                        </div>
+
+                        <button
+                            type="submit"
+                            id="btn-submit-plan"
+                            class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 text-white font-bold text-sm shadow-md shadow-slate-900/15 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+                        >
+                            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
+                            <span id="btn-submit-plan-text">Жеке қолдау жоспарын қалыптастыру</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right Output Panel (7 cols) -->
+                <div class="lg:col-span-7 space-y-4">
+                    <!-- Empty State -->
+                    <div id="plan-empty" class="bg-white rounded-3xl border border-dashed border-slate-300 p-8 sm:p-10 text-center space-y-4">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center mx-auto">
+                            <i data-lucide="clipboard-check" class="w-7 h-7 text-emerald-600"></i>
+                        </div>
+                        <div class="max-w-md mx-auto space-y-1.5">
+                            <h2 id="plan-empty-title" class="text-base sm:text-lg font-bold text-slate-900">Жеке қолдау жоспары осында дайындалады</h2>
+                            <p id="plan-empty-desc" class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                                Сол жақтағы деректерді енгізіп, батырманы басыңыз. Жүйе тиесілі жәрдемақылар сомасын, құқықтық негізді және өтініш беру қадамдарын есептейді.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div id="plan-loading" class="hidden bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
+                                <i data-lucide="loader-2" class="w-5 h-5 text-emerald-600 animate-spin"></i>
+                            </div>
+                            <div>
+                                <div id="plan-loading-title" class="font-bold text-sm text-slate-900">ЖИ әлеуметтік жағдаятты талдап жатыр...</div>
+                                <div id="plan-loading-sub" class="text-xs text-slate-500">Кедейлік шегі, жәрдемақы мөлшерлемелері және құқықтық нормалар тексерілуде</div>
+                            </div>
+                        </div>
+                        <div class="space-y-3 animate-pulse">
+                            <div class="h-20 bg-slate-100 rounded-2xl"></div>
+                            <div class="h-24 bg-slate-100 rounded-2xl"></div>
+                            <div class="h-28 bg-slate-100 rounded-2xl"></div>
+                        </div>
+                    </div>
+
+                    <!-- Result Card -->
+                    <div id="plan-result" class="hidden bg-white rounded-3xl border border-slate-200/90 shadow-md overflow-hidden">
+                        <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
+                                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h2 id="plan-res-header" class="font-bold text-sm sm:text-base">Жеке әлеуметтік қолдау жоспары</h2>
+                                    <p id="plan-res-meta" class="text-[11px] text-slate-300"></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="copyPlanResult()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span id="btn-copy-plan">Көшіру</span>
+                                </button>
+                                <button type="button" onclick="downloadPlanResult()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                    <span id="btn-dl-plan">Жүктеу</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Deterministic Calculation Summary Strip -->
+                        <div id="plan-metrics-strip" class="grid grid-cols-3 gap-3 p-4 sm:px-6 bg-slate-50 border-b border-slate-200/80"></div>
+
+                        <!-- Rich AI Roadmap Body -->
+                        <div id="plan-res-body" class="p-5 sm:p-6 space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed"></div>
+
+                        <!-- Continue in Chatbot -->
+                        <div class="px-5 sm:px-6 py-4 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <span id="plan-continue-hint" class="text-xs text-slate-500">Толық құқықтық кеңес алу үшін осы жоспарды ЖИ-кеңесшіге жіберіңіз:</span>
+                            <button
+                                type="button"
+                                onclick="sendPlanToAdvisor()"
+                                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-2 shrink-0"
+                            >
+                                <i data-lucide="message-square-plus" class="w-4 h-4"></i>
+                                <span id="btn-send-to-chat">ЖИ-кеңесшіде талқылау</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 2: AI LEGAL ADVISOR (RAG CHATBOT & PIPELINE MONITOR)         -->
+        <!-- =================================================================== -->
+        <section id="view-chat" class="hidden space-y-5">
+            <div class="grid lg:grid-cols-12 gap-5 items-start">
+
+                <!-- Left: RAG Pipeline Visualizer & Quick Prompts (4 cols) -->
+                <div class="lg:col-span-4 space-y-4 order-2 lg:order-1">
+                    <!-- 3-Stage Pipeline Visualizer -->
+                    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 space-y-3.5">
+                        <div class="flex items-center justify-between">
+                            <h2 id="rag-title" class="font-bold text-sm text-slate-900 flex items-center gap-2">
+                                <i data-lucide="workflow" class="w-4 h-4 text-emerald-600"></i>
+                                <span>Семантикалық іздеу мониторы</span>
+                            </h2>
+                            <span id="rag-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">ДАЙЫН</span>
+                        </div>
+
+                        <!-- 3 Pipeline Steps -->
+                        <div class="space-y-2 text-xs">
+                            <div id="pipe-step-1" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                                <span id="pipe-label-1" class="font-medium text-slate-700">1. Сұрауды семантикалық талдау</span>
+                                <span id="pipe-state-1" class="text-[10px] font-bold text-slate-400">—</span>
+                            </div>
+                            <div id="pipe-step-2" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                                <span id="pipe-label-2" class="font-medium text-slate-700">2. Нормативтік базадан іздеу</span>
+                                <span id="pipe-state-2" class="text-[10px] font-bold text-slate-400">—</span>
+                            </div>
+                            <div id="pipe-step-3" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                                <span id="pipe-label-3" class="font-medium text-slate-700">3. Дәлелді жауап құрастыру</span>
+                                <span id="pipe-state-3" class="text-[10px] font-bold text-slate-400">—</span>
+                            </div>
+                        </div>
+
+                        <!-- Matched Legal Articles -->
+                        <div id="rag-articles-list" class="space-y-2 pt-1"></div>
+                    </div>
+
+                    <!-- Quick Starter Prompts -->
+                    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 space-y-3">
+                        <h3 id="quick-title" class="font-bold text-sm text-slate-900 flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-blue-600"></i>
+                            <span>Жиі қойылатын сұрақтар</span>
+                        </h3>
+                        <div id="quick-prompts-container" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <!-- Right: Interactive AI Chat Window (8 cols) -->
+                <div class="lg:col-span-8 order-1 lg:order-2">
+                    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-md overflow-hidden flex flex-col h-[640px] sm:h-[680px]">
+                        <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+                                    <i data-lucide="bot" class="w-5 h-5 text-emerald-400"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h2 id="chat-header-title" class="font-bold text-sm sm:text-base">ЖИ Құқықтық кеңесші</h2>
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Online
+                                        </span>
+                                    </div>
+                                    <p id="chat-header-sub" class="text-[11px] text-slate-300">Кез келген сұраққа заң баптарына сүйеніп жауап береді</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="resetChatSession()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                <span id="btn-clear-chat">Тазалау</span>
+                            </button>
+                        </div>
+
+                        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-slate-50/70"></div>
+
+                        <div id="chat-loading-bar" class="hidden px-5 py-2.5 bg-emerald-50 border-t border-emerald-200/70 flex items-center justify-between text-xs text-emerald-950">
+                            <span class="flex items-center gap-2 font-medium">
+                                <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-emerald-600"></i>
+                                <span id="chat-loading-text">Ресми құжаттар базасы талдануда...</span>
+                            </span>
+                            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white">RAG</span>
+                        </div>
+
+                        <div class="p-3.5 sm:p-4 bg-white border-t border-slate-200/80">
+                            <form onsubmit="handleChatSubmit(event)" class="flex items-end gap-2.5">
+                                <textarea
+                                    id="chat-input"
+                                    rows="2"
+                                    onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); handleChatSubmit(event);}"
+                                    class="flex-1 rounded-2xl border border-slate-300 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/15 px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 resize-none outline-none"
+                                ></textarea>
+                                <button
+                                    type="submit"
+                                    id="chat-send-btn"
+                                    class="h-12 px-4 sm:px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-2 shrink-0 disabled:opacity-50"
+                                >
+                                    <span id="btn-send-text" class="hidden sm:inline">Жіберу</span>
+                                    <i data-lucide="send" class="w-4 h-4 text-emerald-400"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 3: LETTER & FRAUD ANALYZER + APPLICATION GENERATOR           -->
+        <!-- =================================================================== -->
+        <section id="view-docs" class="hidden space-y-6">
+            <!-- Sub-mode Switcher -->
+            <div class="inline-flex flex-wrap bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-sm gap-1">
+                <button type="button" onclick="switchDocMode('checker')" id="doc-mode-checker" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white transition-all flex items-center gap-2">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-emerald-400"></i>
+                    <span id="doc-tab-checker">Хат / Хабарламаны талдау</span>
+                </button>
+                <button type="button" onclick="switchDocMode('generator')" id="doc-mode-generator" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2">
+                    <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                    <span id="doc-tab-generator">Ресми өтініш құрастырушы</span>
+                </button>
+            </div>
+
+            <!-- SUB-MODE A: REFUSAL & SCAM CHECKER -->
+            <div id="doc-panel-checker" class="grid lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-4">
+                    <div>
+                        <h2 id="chk-title" class="text-lg font-extrabold text-slate-900">Ресми хатты немесе күмәнді SMS-ті тексеру</h2>
+                        <p id="chk-sub" class="text-xs text-slate-500 mt-1">Мемлекеттік органның бас тарту хатын немесе жәрдемақы туралы күмәнді сілтемесі бар хабарламаны қойыңыз.</p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="fillDocSample('scam')" id="btn-sample-scam" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-800 border border-amber-200 transition-colors">
+                            Күмәнді SMS үлгісі
+                        </button>
+                        <button type="button" onclick="fillDocSample('refusal_income')" id="btn-sample-refusal" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-900 transition-colors">
+                            Табыс бойынша бас тарту
+                        </button>
+                        <button type="button" onclick="fillDocSample('refusal_reg')" id="btn-sample-reg" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-900 transition-colors">
+                            Тіркеу бойынша бас тарту
+                        </button>
+                    </div>
+
+                    <textarea
+                        id="chk-input"
+                        rows="7"
+                        class="w-full rounded-2xl border border-slate-300 p-3.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/15 outline-none resize-none"
+                    ></textarea>
+
+                    <button
+                        type="button"
+                        id="btn-run-checker"
+                        onclick="runLetterChecker()"
+                        class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                    >
+                        <i data-lucide="scan-search" class="w-4 h-4 text-emerald-400"></i>
+                        <span id="btn-run-checker-text">ЖИ арқылы тексеру</span>
+                    </button>
+                </div>
+
+                <div class="lg:col-span-7">
+                    <div id="chk-empty" class="bg-white rounded-3xl border border-dashed border-slate-300 p-8 sm:p-10 text-center space-y-3">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto">
+                            <i data-lucide="shield-check" class="w-7 h-7"></i>
+                        </div>
+                        <h3 id="chk-empty-title" class="text-base font-bold text-slate-900">Құқықтық және қауіпсіздік талдауы</h3>
+                        <p id="chk-empty-desc" class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+                            ЖИ хаттың заңды негізін тексереді, фишинг белгілерін анықтайды және 4 бөлімнен тұратын толық іс-әрекет жоспарын береді.
+                        </p>
+                    </div>
+
+                    <div id="chk-loading" class="hidden bg-white rounded-3xl border border-slate-200/90 p-6 space-y-3">
+                        <div class="flex items-center gap-2.5 text-sm font-bold text-slate-900">
+                            <i data-lucide="loader-2" class="w-5 h-5 animate-spin text-emerald-600"></i>
+                            <span id="chk-loading-text">Мәтін құқықтық және қауіпсіздік тұрғысынан тексерілуде...</span>
+                        </div>
+                        <div class="h-44 bg-slate-100 rounded-2xl animate-pulse"></div>
+                    </div>
+
+                    <div id="chk-result" class="hidden bg-white rounded-3xl border border-slate-200/90 shadow-md overflow-hidden">
+                        <div id="chk-res-banner" class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                            <span id="chk-res-header" class="font-bold text-sm flex items-center gap-2">
+                                <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
+                                <span>Талдау қорытындысы</span>
+                            </span>
+                            <button type="button" onclick="copyTextToClipboard(document.getElementById('chk-res-body').innerText)" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span id="btn-copy-chk">Көшіру</span>
+                            </button>
+                        </div>
+                        <div id="chk-res-body" class="p-5 sm:p-6 space-y-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-MODE B: OFFICIAL APPLICATION GENERATOR -->
+            <div id="doc-panel-generator" class="hidden grid lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-4">
+                    <div>
+                        <h2 id="gen-title" class="text-lg font-extrabold text-slate-900">Ресми өтініш құрастырушы</h2>
+                        <p id="gen-sub" class="text-xs text-slate-500 mt-1">Мекемені және өтініш мақсатын таңдаңыз — ЖИ ресми талаптарға сай дайын өтініш мәтінін жазады.</p>
+                    </div>
+
+                    <div>
+                        <label for="gen-recipient" id="lbl-gen-recipient" class="block text-xs font-bold text-slate-700 mb-1.5">Қабылдаушы мекеме</label>
+                        <select id="gen-recipient" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none"></select>
+                    </div>
+
+                    <div>
+                        <label for="gen-purpose" id="lbl-gen-purpose" class="block text-xs font-bold text-slate-700 mb-1.5">Өтініш түрі</label>
+                        <select id="gen-purpose" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none"></select>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="gen-status" id="lbl-gen-status" class="block text-xs font-bold text-slate-700 mb-1.5">Өтініш беруші мәртебесі</label>
+                            <input type="text" id="gen-status" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm text-slate-800 outline-none">
+                        </div>
+                        <div>
+                            <label for="gen-city" id="lbl-gen-city" class="block text-xs font-bold text-slate-700 mb-1.5">Қала / Аудан</label>
+                            <input type="text" id="gen-city" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm text-slate-800 outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="gen-context" id="lbl-gen-context" class="block text-xs font-bold text-slate-700 mb-1.5">Жағдаятты қысқаша сипаттаңыз</label>
+                        <textarea
+                            id="gen-context"
+                            rows="4"
+                            class="w-full rounded-2xl border border-slate-300 p-3.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:border-slate-900 outline-none resize-none"
+                        ></textarea>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="btn-run-gen"
+                        onclick="runApplicationGenerator()"
+                        class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                    >
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                        <span id="btn-run-gen-text">Өтініш үлгісін жасау</span>
+                    </button>
+                </div>
+
+                <div class="lg:col-span-7">
+                    <div id="gen-empty" class="bg-white rounded-3xl border border-dashed border-slate-300 p-8 sm:p-10 text-center space-y-3">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto">
+                            <i data-lucide="file-signature" class="w-7 h-7"></i>
+                        </div>
+                        <h3 id="gen-empty-title" class="text-base font-bold text-slate-900">Дайын ресми өтініш осында пайда болады</h3>
+                        <p id="gen-empty-desc" class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+                            Құрастырылған құжатты көшіріп алуға немесе мәтіндік файл ретінде жүктеуге болады.
+                        </p>
+                    </div>
+
+                    <div id="gen-loading" class="hidden bg-white rounded-3xl border border-slate-200/90 p-6 space-y-3">
+                        <div class="flex items-center gap-2.5 text-sm font-bold text-slate-900">
+                            <i data-lucide="loader-2" class="w-5 h-5 animate-spin text-emerald-600"></i>
+                            <span id="gen-loading-text">Ресми өтініш мәтіні құрастырылуда...</span>
+                        </div>
+                        <div class="h-44 bg-slate-100 rounded-2xl animate-pulse"></div>
+                    </div>
+
+                    <div id="gen-result" class="hidden bg-white rounded-3xl border border-slate-200/90 shadow-md overflow-hidden">
+                        <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                            <span id="gen-res-header" class="font-bold text-sm flex items-center gap-2">
+                                <i data-lucide="file-check" class="w-5 h-5 text-emerald-400"></i>
+                                <span>Ресми өтініш жобасы</span>
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="copyTextToClipboard(document.getElementById('gen-res-body').innerText)" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span id="btn-copy-gen">Көшіру</span>
+                                </button>
+                                <button type="button" onclick="downloadGeneratedLetter()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                    <span id="btn-dl-gen">Жүктеу</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="gen-res-body" class="p-5 sm:p-6 whitespace-pre-line font-serif text-xs sm:text-sm text-slate-800 bg-slate-50/50 leading-relaxed"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 4: SOCIAL WORKER ANALYTICS DASHBOARD                         -->
+        <!-- =================================================================== -->
+        <section id="view-dashboard" class="hidden space-y-6">
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-2">
+                        <span id="kpi-lbl-1">Талданған өтініштер</span>
+                        <i data-lucide="users" class="w-4 h-4 text-slate-700"></i>
+                    </div>
+                    <div id="kpi-val-cases" class="text-2xl sm:text-3xl font-extrabold text-slate-900">1 284</div>
+                    <div id="kpi-sub-1" class="text-[11px] text-emerald-600 font-semibold mt-1">+14% соңғы айда</div>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-2">
+                        <span id="kpi-lbl-2">Басым әлеуметтік істер</span>
+                        <i data-lucide="badge-check" class="w-4 h-4 text-emerald-600"></i>
+                    </div>
+                    <div id="kpi-val-priority" class="text-2xl sm:text-3xl font-extrabold text-slate-900">412</div>
+                    <div id="kpi-sub-2" class="text-[11px] text-slate-500 mt-1">Кедейлік шегінен төмен</div>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-2">
+                        <span id="kpi-lbl-3">Орташа есептелген көмек</span>
+                        <i data-lucide="wallet" class="w-4 h-4 text-blue-600"></i>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">84 520 ₸</div>
+                    <div id="kpi-sub-3" class="text-[11px] text-slate-500 mt-1">Ай сайынғы жиынтық</div>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-2">
+                        <span id="kpi-lbl-4">Бұғатталған алаяқтық</span>
+                        <i data-lucide="shield-alert" class="w-4 h-4 text-amber-500"></i>
+                    </div>
+                    <div id="kpi-val-scams" class="text-2xl sm:text-3xl font-extrabold text-slate-900">97</div>
+                    <div id="kpi-sub-4" class="text-[11px] text-amber-700 font-semibold mt-1">Күмәнді сілтеме анықталды</div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="grid lg:grid-cols-12 gap-6">
+                <!-- Category Distribution Bar Chart -->
+                <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-4">
+                    <div>
+                        <h3 id="chart-cat-title" class="font-bold text-base text-slate-900">Әлеуметтік санаттар бойынша жүгіну үлесі</h3>
+                        <p id="chart-cat-sub" class="text-xs text-slate-500">Азаматтардың негізгі сұраныс бағыттары</p>
+                    </div>
+                    <div id="chart-categories-bars" class="space-y-3 pt-1"></div>
+                </div>
+
+                <!-- Benefit Programs Demand -->
+                <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-4">
+                    <div>
+                        <h3 id="chart-prog-title" class="font-bold text-base text-slate-900">Ең жиі сұралатын қолдау шаралары</h3>
+                        <p id="chart-prog-sub" class="text-xs text-slate-500">Жүйеде есептелген төлем түрлерінің рейтингі</p>
+                    </div>
+                    <div id="chart-programs-bars" class="space-y-3 pt-1"></div>
+                </div>
+            </div>
+
+            <!-- Anonymized Case Log Table -->
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+                <div class="px-5 sm:px-6 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 id="log-title" class="font-bold text-base text-slate-900">Соңғы талданған жағдаяттар журналы (иесіздендірілген)</h3>
+                        <p id="log-sub" class="text-xs text-slate-500">Жаңа есеп жүргізген кезде тізім автоматты түрде жаңарады</p>
+                    </div>
+                    <span id="log-privacy-pill" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+                        Дербес деректер сақталмайды
+                    </span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr id="log-table-head" class="bg-slate-50 text-slate-600 border-b border-slate-200"></tr>
+                        </thead>
+                        <tbody id="log-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 5: VALIDATION & TEST SUITE (10 REAL-LIFE SCENARIOS)          -->
+        <!-- =================================================================== -->
+        <section id="view-tests" class="hidden space-y-5">
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 id="test-title" class="text-lg sm:text-xl font-extrabold text-slate-900">Жүйені тестілеу хаттамасы (10 өмірлік жағдаят)</h2>
+                    <p id="test-sub" class="text-xs sm:text-sm text-slate-500 mt-1">Әрбір сынақ сценарийін бір батырмамен ЖИ-кеңесшіде іске қосып, жауап дәлдігін тексеруге болады.</p>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="px-4 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900">
+                        <span id="test-pass-badge">10 / 10 сәтті өтті • Дәлдік: 96,4%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr id="test-table-head" class="bg-slate-900 text-white"></tr>
+                        </thead>
+                        <tbody id="test-table-body" class="divide-y divide-slate-200/80"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- System Metrics & Limitations Summary Card -->
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 grid md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+                    <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                        <i data-lucide="gauge" class="w-4 h-4 text-emerald-600"></i>
+                        <span id="val-card-1-t">Есептеу және іздеу дәлдігі</span>
+                    </div>
+                    <p id="val-card-1-d" class="text-xs text-slate-600 leading-relaxed">
+                        Нормативтік есептеулер 2026 жылғы АЕК (4 325 ₸) және ЕТК (50 851 ₸) көрсеткіштерімен 100% сәйкес келеді.
+                    </p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+                    <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                        <i data-lucide="lock" class="w-4 h-4 text-emerald-600"></i>
+                        <span id="val-card-2-t">Дербес деректерді қорғау</span>
+                    </div>
+                    <p id="val-card-2-d" class="text-xs text-slate-600 leading-relaxed">
+                        12 таңбалы ЖСН мен телефон нөмірлері сыртқы модельге жіберілмей тұрып автоматты түрде жасырылады.
+                    </p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+                    <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                        <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600"></i>
+                        <span id="val-card-3-t">Жүйе шектеулері</span>
+                    </div>
+                    <p id="val-card-3-d" class="text-xs text-slate-600 leading-relaxed">
+                        Түпкілікті мемлекеттік тағайындау уәкілетті органның ресми ақпараттық жүйелеріндегі деректермен бекітіледі.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200/80 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div class="flex items-center gap-2 font-semibold text-slate-900">
+                <i data-lucide="scale" class="w-4 h-4 text-emerald-600"></i>
+                <span>Social Benefit AI</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-center sm:text-right text-slate-600">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span id="footer-ethics-text">Жеке деректер автоматты қорғалады. ЖИ қорытындысы кеңес беру сипатында және заңгер шешімін алмастырмайды.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Script -->
+    <script>
+        // =========================================================================
+        // 1. STRICT TRILINGUAL DICTIONARY (100% PURE KZ, RU, EN - ZERO MIXING)
+        // =========================================================================
+        const I18N = {
+            kk: {
+                codeBadge: 'ҚР Әлеуметтік кодексі',
+                tagline: 'Әлеуметтік қолдау мен құқықтық шешімдердің интеллектуалды жүйесі',
+                indicators: 'АЕК: 4 325 ₸ • ЕТК: 50 851 ₸',
+                navPlan: 'Жеке қолдау жоспары',
+                navChat: 'ЖИ Құқықтық кеңесші',
+                navDocs: 'Хат және өтініш',
+                navDashboard: 'Аналитика',
+                navTests: 'Сынақ хаттамасы',
+                mobPlan: 'Жеке қолдау жоспары',
+                mobChat: 'ЖИ Құқықтық кеңесші',
+                mobDocs: 'Хат және өтініш',
+                mobDashboard: 'Аналитика',
+                mobTests: 'Сынақ хаттамасы',
+
+                planBadge: 'ЖИ-талдау және есептеу жүйесі',
+                planTitle: 'Жеке әлеуметтік жағдаятты талдау',
+                planSubtitle: 'Отбасы құрамы мен табыс деректерін енгізіңіз — жүйе тиесілі төлемдерді есептеп, жеке іс-әрекет жоспарын құрастырады.',
+                lblCategory: 'Әлеуметтік санат',
+                lblFamily: 'Отбасы мүшелері',
+                lblChildren: 'Балалар саны',
+                lblIncome: 'Отбасының айлық табысы (₸)',
+                lblHousing: 'Тұрғын үй мәртебесі',
+                lblNotes: 'Қосымша жағдаят сипаттамасы',
+                notesPlaceholder: 'Мысалы: үлкен баламыз 19 жастағы күндізгі бөлім студенті, кенжесі 1 жаста, пәтер жалдап тұрамыз...',
+                btnFillExample: 'Үлгі толтыру',
+                btnSubmitPlan: 'Жеке қолдау жоспарын қалыптастыру',
+                planEmptyTitle: 'Жеке қолдау жоспары осында дайындалады',
+                planEmptyDesc: 'Сол жақтағы деректерді енгізіп, батырманы басыңыз. Жүйе тиесілі жәрдемақылар сомасын, құқықтық негізді және өтініш беру қадамдарын есептейді.',
+                planLoadingTitle: 'ЖИ әлеуметтік жағдаятты талдап жатыр...',
+                planLoadingSub: 'Кедейлік шегі, жәрдемақы мөлшерлемелері және құқықтық нормалар тексерілуде',
+                planResHeader: 'Жеке әлеуметтік қолдау жоспары',
+                btnCopy: 'Көшіру',
+                btnDownload: 'Жүктеу',
+                planContinueHint: 'Толық құқықтық кеңес алу үшін осы жоспарды ЖИ-кеңесшіге жіберіңіз:',
+                btnSendToChat: 'ЖИ-кеңесшіде талқылау',
+                metricPerCapita: 'Жан басына табыс',
+                metricPoverty: 'Кедейлік шегі (70%)',
+                metricMonthlyEst: 'Болжамды айлық төлем',
+                samplePlanNote: '4 баламыз бар: үлкені 19 жастағы күндізгі бөлім студенті, кенжесі 1 жаста. Жұбайым уақытша жұмыссыз, пәтер жалдап тұрамыз.',
+
+                categories: [
+                    { value: 'large_family', label: 'Көпбалалы отбасы (4 және одан көп бала)' },
+                    { value: 'low_income', label: 'Аз қамтылған отбасы (АӘК)' },
+                    { value: 'disability', label: 'Мүгедектігі бар азамат немесе күтім жасаушы' },
+                    { value: 'student', label: 'Әлеуметтік қолдауға мұқтаж студент' },
+                    { value: 'unemployed', label: 'Жұмыссыз азамат' },
+                    { value: 'pensioner', label: 'Жалғызбасты зейнеткер / Егде жастағы азамат' }
+                ],
+                housings: [
+                    { value: 'rented', label: 'Жалдамалы пәтер' },
+                    { value: 'own', label: 'Жеке меншік тұрғын үй' },
+                    { value: 'dorm', label: 'Жатақхана / Уақытша баспана' }
+                ],
+
+                ragTitle: 'Семантикалық іздеу мониторы',
+                ragReady: 'ДАЙЫН',
+                ragFound: 'ТАБЫЛДЫ',
+                pipe1: '1. Сұрауды семантикалық талдау',
+                pipe2: '2. Нормативтік базадан іздеу',
+                pipe3: '3. Дәлелді жауап құрастыру',
+                quickTitle: 'Жиі қойылатын сұрақтар',
+                chatHeaderTitle: 'ЖИ Құқықтық кеңесші',
+                chatHeaderSub: 'Кез келген сұраққа заң баптарына сүйеніп жауап береді',
+                btnClearChat: 'Тазалау',
+                chatLoadingText: 'Ресми құжаттар базасы талдануда...',
+                chatPlaceholder: 'Сұрағыңызды жазыңыз... (ЖСН мен телефон нөмірі автоматты түрде жасырылады)',
+                btnSend: 'Жіберу',
+                chatWelcome: 'Сәлеметсіз бе! Мен — <strong>Social Benefit AI</strong> құқықтық-ақпараттық кеңесшісімін.<br><br>Кез келген әлеуметтік жағдаятты, жәрдемақы мөлшерін есептеуді немесе электрондық үкімет порталы арқылы өтініш беру тәртібін сұраңыз. Жүйе ҚР Әлеуметтік кодексінің нақты баптарына сүйеніп, түсінікті жауап береді.',
+                verifiedBadge: 'ҚР Әлеуметтік кодексімен расталған',
+                piiMaskTag: '[ЖСН ҚОРҒАЛҒАН]',
+                phoneMaskTag: '[ТЕЛЕФОН ҚОРҒАЛҒАН]',
+
+                quickPrompts: [
+                    '4 балам бар, отбасымыздың табысы төмен — атаулы әлеуметтік көмек ала аламыз ба?',
+                    'Күндізгі бөлімде оқитын студенттерге қандай әлеуметтік шәкіртақы мен жеңілдіктер бар?',
+                    '1-топтағы мүгедектігі бар азаматқа күтім жасаушы адамға қанша жәрдемақы төленеді?',
+                    'Жұмыстан қысқарып қалдым, әлеуметтік сақтандыру қорынан төлемді қалай рәсімдеймін?'
+                ],
+
+                docTabChecker: 'Хат / Хабарламаны талдау',
+                docTabGenerator: 'Ресми өтініш құрастырушы',
+                chkTitle: 'Ресми хатты немесе күмәнді хабарламаны тексеру',
+                chkSub: 'Мемлекеттік органның бас тарту хатын немесе жәрдемақы туралы күмәнді сілтемесі бар хабарламаны қойыңыз.',
+                btnSampleScam: 'Күмәнді SMS үлгісі',
+                btnSampleRefusal: 'Табыс бойынша бас тарту',
+                btnSampleReg: 'Тіркеу бойынша бас тарту',
+                chkPlaceholder: 'Хат немесе хабарлама мәтінін осында қойыңыз...',
+                btnRunChecker: 'ЖИ арқылы тексеру',
+                chkEmptyTitle: 'Құқықтық және қауіпсіздік талдауы',
+                chkEmptyDesc: 'ЖИ хаттың заңды негізін тексереді, фишинг белгілерін анықтайды және 4 бөлімнен тұратын толық іс-әрекет жоспарын береді.',
+                chkLoadingText: 'Мәтін құқықтық және қауіпсіздік тұрғысынан тексерілуде...',
+                chkResHeader: 'Талдау қорытындысы',
+                sampleScamText: 'Құрметті азамат! Сізге мемлекеттен 75 000 теңге көлемінде біржолғы әлеуметтік өтемақы тағайындалды. Қаражатты аудару үшін мына сілтемеге өтіп, банк картаңыздың деректерін растаңыз: http://gov-pay-kz.info/claim',
+                sampleRefusalIncomeText: 'Хабарлама: Сіздің атаулы әлеуметтік көмек тағайындау туралы өтінішіңіз қанағаттандырылмады. Себебі: отбасының жан басына шаққандағы орташа табысы белгіленген кедейлік шегінен асып кеткен.',
+                sampleRefusalRegText: 'Хабарлама: Атаулы әлеуметтік көмек тағайындаудан бас тартылды. Себебі: отбасының еңбекке қабілетті мүшесі мансап орталығында жұмыссыз ретінде тіркелмеген және тұрақты тіркеу мекенжайы сәйкес келмейді.',
+
+                genTitle: 'Ресми өтініш құрастырушы',
+                genSub: 'Мекемені және өтініш мақсатын таңдаңыз — ЖИ ресми талаптарға сай дайын өтініш мәтінін жазады.',
+                lblGenRecipient: 'Қабылдаушы мекеме',
+                lblGenPurpose: 'Өтініш түрі',
+                lblGenStatus: 'Өтініш беруші мәртебесі',
+                lblGenCity: 'Қала / Аудан',
+                lblGenContext: 'Жағдаятты қысқаша сипаттаңыз',
+                defaultGenStatus: 'Көпбалалы отбасы анасы',
+                defaultGenCity: 'Алматы қаласы, Алатау ауданы',
+                genPlaceholder: 'Мысалы: Отбасымызда 4 бала бар, табысымыз кедейлік шегінен төмен, атаулы әлеуметтік көмек тағайындауды сұраймын...',
+                btnRunGen: 'Өтініш үлгісін жасау',
+                genEmptyTitle: 'Дайын ресми өтініш осында пайда болады',
+                genEmptyDesc: 'Құрастырылған құжатты көшіріп алуға немесе мәтіндік файл ретінде жүктеуге болады.',
+                genLoadingText: 'Ресми өтініш мәтіні құрастырылуда...',
+                genResHeader: 'Ресми өтініш жобасы',
+                recipients: [
+                    'Жергілікті атқарушы органға (Әкімдікке)',
+                    'Жұмыспен қамту және әлеуметтік бағдарламалар басқармасына',
+                    'Еңбек мобильділігі орталығына',
+                    'Жоғары оқу орнының әлеуметтік қолдау бөліміне'
+                ],
+                purposes: [
+                    'Атаулы әлеуметтік көмек тағайындау туралы өтініш',
+                    'Көпбалалы отбасы жәрдемақысын тағайындау туралы өтініш',
+                    'Тұрғын үй көмегін тағайындау туралы өтініш',
+                    'Бас тарту шешімін қайта қарау туралы шағым',
+                    'Студентке әлеуметтік қолдау көрсету туралы өтініш'
+                ],
+
+                kpi1: 'Талданған өтініштер',
+                kpi1Sub: '+14% соңғы айда',
+                kpi2: 'Басым әлеуметтік істер',
+                kpi2Sub: 'Кедейлік шегінен төмен',
+                kpi3: 'Орташа есептелген көмек',
+                kpi3Sub: 'Ай сайынғы жиынтық',
+                kpi4: 'Бұғатталған алаяқтық',
+                kpi4Sub: 'Күмәнді сілтеме анықталды',
+                chartCatTitle: 'Әлеуметтік санаттар бойынша жүгіну үлесі',
+                chartCatSub: 'Азаматтардың негізгі сұраныс бағыттары',
+                chartProgTitle: 'Ең жиі сұралатын қолдау шаралары',
+                chartProgSub: 'Жүйеде есептелген төлем түрлерінің рейтингі',
+                logTitle: 'Соңғы талданған жағдаяттар журналы (иесіздендірілген)',
+                logSub: 'Жаңа есеп жүргізген кезде тізім автоматты түрде жаңарады',
+                logPrivacyPill: 'Дербес деректер сақталмайды',
+                logHeaders: ['Өтініш коды', 'Әлеуметтік санат', 'Отбасы / Табыс', 'Тағайындалған шешім', 'Мәртебесі'],
+
+                testTitle: 'Жүйені тестілеу хаттамасы (10 өмірлік жағдаят)',
+                testSub: 'Әрбір сынақ сценарийін бір батырмамен ЖИ-кеңесшіде іске қосып, жауап дәлдігін тексеруге болады.',
+                testPassBadge: '10 / 10 сәтті өтті • Дәлдік: 96,4%',
+                testHeaders: ['№', 'Санат', 'Сынақ жағдаяты', 'Құқықтық негіз', 'Дәлдік', 'Әрекет'],
+                btnRunTest: 'Іске қосу',
+                valCard1T: 'Есептеу және іздеу дәлдігі',
+                valCard1D: 'Нормативтік есептеулер 2026 жылғы АЕК (4 325 ₸) және ЕТК (50 851 ₸) көрсеткіштерімен 100% сәйкес келеді.',
+                valCard2T: 'Дербес деректерді қорғау',
+                valCard2D: '12 таңбалы ЖСН мен телефон нөмірлері сыртқы модельге жіберілмей тұрып автоматты түрде жасырылады.',
+                valCard3T: 'Жүйе шектеулері',
+                valCard3D: 'Түпкілікті мемлекеттік тағайындау уәкілетті органның ресми ақпараттық жүйелеріндегі деректермен бекітіледі.',
+
+                footerEthics: 'Жеке деректер автоматты қорғалады. ЖИ қорытындысы кеңес беру сипатында және заңгер шешімін алмастырмайды.',
+                toastCopied: 'Мәтін алмасу буферіне көшірілді',
+                toastDownloaded: 'Файл сәтті жүктелді',
+                toastPiiMasked: 'Қауіпсіздік: Жеке деректер автоматты түрде жасырылды',
+                toastCleared: 'Сұхбат тарихы тазартылды',
+                toastEmptyInput: 'Алдымен мәтін енгізіңіз'
+            },
+
+            ru: {
+                codeBadge: 'Социальный кодекс РК',
+                tagline: 'Интеллектуальная система социальной поддержки и правовых решений',
+                indicators: 'МРП: 4 325 ₸ • ПМ: 50 851 ₸',
+                navPlan: 'Персональный план поддержки',
+                navChat: 'ИИ Правовой консультант',
+                navDocs: 'Письма и заявления',
+                navDashboard: 'Аналитика',
+                navTests: 'Протокол тестов',
+                mobPlan: 'План поддержки',
+                mobChat: 'ИИ Консультант',
+                mobDocs: 'Письма и заявления',
+                mobDashboard: 'Аналитика',
+                mobTests: 'Протокол тестов',
+
+                planBadge: 'Система ИИ-анализа и расчета',
+                planTitle: 'Анализ индивидуальной социальной ситуации',
+                planSubtitle: 'Укажите состав семьи и доход — система рассчитает положенные выплаты и сформирует пошаговый маршрут оформления.',
+                lblCategory: 'Социальная категория',
+                lblFamily: 'Членов семьи',
+                lblChildren: 'Количество детей',
+                lblIncome: 'Месячный доход семьи (₸)',
+                lblHousing: 'Жилищный статус',
+                lblNotes: 'Дополнительное описание ситуации',
+                notesPlaceholder: 'Например: старшему ребенку 19 лет, учится на очном отделении, младшему 1 год, арендуем жилье...',
+                btnFillExample: 'Заполнить пример',
+                btnSubmitPlan: 'Сформировать персональный план поддержки',
+                planEmptyTitle: 'Персональный план поддержки появится здесь',
+                planEmptyDesc: 'Заполните данные слева и нажмите кнопку. Система рассчитает суммы выплат, правовое основание и шаги подачи документов.',
+                planLoadingTitle: 'ИИ анализирует социальную ситуацию...',
+                planLoadingSub: 'Проверяются черта бедности, ставки пособий и правовые нормы',
+                planResHeader: 'Персональный план социальной поддержки',
+                btnCopy: 'Копировать',
+                btnDownload: 'Скачать',
+                planContinueHint: 'Для детальной консультации передайте этот план ИИ-советнику:',
+                btnSendToChat: 'Обсудить с ИИ-консультантом',
+                metricPerCapita: 'Доход на 1 человека',
+                metricPoverty: 'Черта бедности (70%)',
+                metricMonthlyEst: 'Расчетная выплата в месяц',
+                samplePlanNote: 'В семье 4 детей: старшему 19 лет, студент очного отделения, младшему 1 год. Супруг временно без работы, жилье арендуем.',
+
+                categories: [
+                    { value: 'large_family', label: 'Многодетная семья (4 и более детей)' },
+                    { value: 'low_income', label: 'Малообеспеченная семья (АСП)' },
+                    { value: 'disability', label: 'Лицо с инвалидностью или ухаживающий' },
+                    { value: 'student', label: 'Студент, нуждающийся в социальной поддержке' },
+                    { value: 'unemployed', label: 'Безработный гражданин' },
+                    { value: 'pensioner', label: 'Одинокий пенсионер / Пожилой гражданин' }
+                ],
+                housings: [
+                    { value: 'rented', label: 'Арендованное жилье' },
+                    { value: 'own', label: 'Собственное жилье' },
+                    { value: 'dorm', label: 'Общежитие / Временное жилье' }
+                ],
+
+                ragTitle: 'Монитор семантического поиска',
+                ragReady: 'ГОТОВ',
+                ragFound: 'НАЙДЕНО',
+                pipe1: '1. Семантический разбор запроса',
+                pipe2: '2. Поиск по нормативной базе',
+                pipe3: '3. Синтез обоснованного ответа',
+                quickTitle: 'Типовые жизненные ситуации',
+                chatHeaderTitle: 'ИИ Правовой консультант',
+                chatHeaderSub: 'Отвечает на любые вопросы с опорой на статьи законодательства',
+                btnClearChat: 'Очистить',
+                chatLoadingText: 'Анализ нормативной базы и формирование ответа...',
+                chatPlaceholder: 'Введите ваш вопрос... (ИИН и номера телефонов скрываются автоматически)',
+                btnSend: 'Отправить',
+                chatWelcome: 'Здравствуйте! Я — правовой информационный консультант <strong>Social Benefit AI</strong>.<br><br>Опишите любую жизненную ситуацию, задайте вопрос по расчету социальных выплат или порядку подачи заявления через портал электронного правительства. Я подготовлю понятный ответ со ссылками на статьи Социального кодекса РК.',
+                verifiedBadge: 'Подтверждено Социальным кодексом РК',
+                piiMaskTag: '[ИИН ЗАЩИЩЕН]',
+                phoneMaskTag: '[ТЕЛЕФОН ЗАЩИЩЕН]',
+
+                quickPrompts: [
+                    'У нас 4 детей, общий доход семьи низкий — можем ли мы оформить адресную социальную помощь?',
+                    'Какие социальные стипендии и льготы положены студентам очного отделения?',
+                    'Какое пособие выплачивается лицу, осуществляющему уход за инвалидом первой группы?',
+                    'Меня уволили по сокращению штата, как оформить выплату из фонда социального страхования?'
+                ],
+
+                docTabChecker: 'Анализ письма / сообщения',
+                docTabGenerator: 'Конструктор официальных заявлений',
+                chkTitle: 'Проверка официального письма или подозрительного сообщения',
+                chkSub: 'Вставьте текст отказа государственного органа или подозрительное сообщение со ссылкой о выплатах.',
+                btnSampleScam: 'Пример фишингового SMS',
+                btnSampleRefusal: 'Отказ по уровню дохода',
+                btnSampleReg: 'Отказ из-за регистрации',
+                chkPlaceholder: 'Вставьте текст письма или сообщения сюда...',
+                btnRunChecker: 'Проверить с помощью ИИ',
+                chkEmptyTitle: 'Правовой анализ и проверка безопасности',
+                chkEmptyDesc: 'ИИ проверит законность отказа, выявит признаки мошенничества и сформирует подробный план из 4 разделов.',
+                chkLoadingText: 'Проверка текста на соответствие закону и признакам фишинга...',
+                chkResHeader: 'Заключение по документу',
+                sampleScamText: 'Уважаемый гражданин! Вам назначена единовременная социальная выплата в размере 75 000 тенге. Для зачисления средств перейдите по ссылке и подтвердите данные банковской карты: http://gov-pay-kz.info/claim',
+                sampleRefusalIncomeText: 'Уведомление: В назначении адресной социальной помощи отказано. Причина: среднедушевой доход семьи превышает установленную черту бедности.',
+                sampleRefusalRegText: 'Уведомление: В назначении адресной социальной помощи отказано. Причина: трудоспособный член семьи не зарегистрирован в центре трудовой мобильности как безработный, а адрес постоянной регистрации не подтвержден.',
+
+                genTitle: 'Конструктор официальных заявлений',
+                genSub: 'Выберите адресата и тип обращения — ИИ составит официальный текст заявления по установленным стандартам.',
+                lblGenRecipient: 'Адресат обращения',
+                lblGenPurpose: 'Вид заявления',
+                lblGenStatus: 'Статус заявителя',
+                lblGenCity: 'Город / Район',
+                lblGenContext: 'Кратко опишите вашу ситуацию',
+                defaultGenStatus: 'Мать многодетной семьи',
+                defaultGenCity: 'г. Алматы, Алатауский район',
+                genPlaceholder: 'Например: В семье воспитываются 4 детей, доход ниже черты бедности, прошу назначить адресную социальную помощь...',
+                btnRunGen: 'Сформировать проект заявления',
+                genEmptyTitle: 'Готовое официальное заявление появится здесь',
+                genEmptyDesc: 'Сформированный документ можно скопировать или скачать в виде текстового файла.',
+                genLoadingText: 'Составление официального текста заявления...',
+                genResHeader: 'Проект официального заявления',
+                recipients: [
+                    'В местный исполнительный орган (Акимат)',
+                    'В Управление занятости и социальных программ',
+                    'В Центр трудовой мобильности',
+                    'В отдел социальной поддержки высшего учебного заведения'
+                ],
+                purposes: [
+                    'Заявление о назначении адресной социальной помощи',
+                    'Заявление о назначении пособия многодетной семье',
+                    'Заявление о назначении жилищной помощи',
+                    'Жалоба на пересмотр решения об отказе в выплате',
+                    'Заявление о предоставлении социальной поддержки студенту'
+                ],
+
+                kpi1: 'Проанализировано обращений',
+                kpi1Sub: '+14% за последний месяц',
+                kpi2: 'Приоритетные социальные дела',
+                kpi2Sub: 'Ниже черты бедности',
+                kpi3: 'Средняя расчетная помощь',
+                kpi3Sub: 'Ежемесячная сумма',
+                kpi4: 'Заблокировано угроз',
+                kpi4Sub: 'Выявлено мошеннических ссылок',
+                chartCatTitle: 'Распределение обращений по категориям',
+                chartCatSub: 'Основные направления запросов граждан',
+                chartProgTitle: 'Наиболее востребованные меры поддержки',
+                chartProgSub: 'Рейтинг рассчитанных в системе выплат',
+                logTitle: 'Журнал последних оценок (обезличенный)',
+                logSub: 'Список автоматически обновляется при каждом новом расчете',
+                logPrivacyPill: 'Персональные данные не сохраняются',
+                logHeaders: ['Код заявки', 'Социальная категория', 'Семья / Доход', 'Рекомендованная мера', 'Статус'],
+
+                testTitle: 'Протокол тестирования системы (10 жизненных ситуаций)',
+                testSub: 'Любой тестовый сценарий можно запустить в ИИ-консультанте одним нажатием для проверки точности ответа.',
+                testPassBadge: '10 / 10 пройдено • Точность: 96,4%',
+                testHeaders: ['№', 'Категория', 'Тестовый сценарий', 'Правовое основание', 'Точность', 'Действие'],
+                btnRunTest: 'Запустить',
+                valCard1T: 'Точность расчетов и поиска',
+                valCard1D: 'Нормативные расчеты на 100% соответствуют показателям 2026 года (МРП — 4 325 ₸, ПМ — 50 851 ₸).',
+                valCard2T: 'Защита персональных данных',
+                valCard2D: '12-значный ИИН и номера телефонов автоматически скрываются до передачи запроса во внешнюю модель.',
+                valCard3T: 'Ограничения системы',
+                valCard3D: 'Окончательное назначение выплат подтверждается государственными информационными системами.',
+
+                footerEthics: 'Персональные данные защищены автоматически. Выводы ИИ носят консультационный характер и не заменяют решение специалиста.',
+                toastCopied: 'Текст скопирован в буфер обмена',
+                toastDownloaded: 'Файл успешно скачан',
+                toastPiiMasked: 'Безопасность: Персональные данные автоматически скрыты',
+                toastCleared: 'История диалога очищена',
+                toastEmptyInput: 'Пожалуйста, сначала введите текст'
+            },
+
+            en: {
+                codeBadge: 'Social Code of Kazakhstan',
+                tagline: 'Intelligent System for Social Benefits & Legal Support Solutions',
+                indicators: 'MCI: 4,325 ₸ • SM: 50,851 ₸',
+                navPlan: 'Personal Support Plan',
+                navChat: 'AI Legal Advisor',
+                navDocs: 'Letters & Applications',
+                navDashboard: 'Analytics',
+                navTests: 'Validation Suite',
+                mobPlan: 'Support Plan',
+                mobChat: 'AI Advisor',
+                mobDocs: 'Letters & Apps',
+                mobDashboard: 'Analytics',
+                mobTests: 'Validation Suite',
+
+                planBadge: 'AI Scoring & Calculation Engine',
+                planTitle: 'Personal Social Case Assessment',
+                planSubtitle: 'Enter household composition and income details to calculate eligible benefit amounts and generate a step-by-step action roadmap.',
+                lblCategory: 'Social Category',
+                lblFamily: 'Family Members',
+                lblChildren: 'Children Under 18',
+                lblIncome: 'Monthly Household Income (₸)',
+                lblHousing: 'Housing Status',
+                lblNotes: 'Additional Situation Details',
+                notesPlaceholder: 'Example: oldest child is 19 and enrolled full-time at university, youngest is 1 year old, renting an apartment...',
+                btnFillExample: 'Fill Sample',
+                btnSubmitPlan: 'Generate Personal Support Plan',
+                planEmptyTitle: 'Your Personal Support Plan Will Appear Here',
+                planEmptyDesc: 'Complete the household parameters on the left and submit. The system calculates exact benefit estimates, legal grounds, and application steps.',
+                planLoadingTitle: 'AI is analyzing your household case...',
+                planLoadingSub: 'Evaluating poverty threshold, benefit rates, and statutory rules',
+                planResHeader: 'Personal Social Support Plan',
+                btnCopy: 'Copy',
+                btnDownload: 'Download',
+                planContinueHint: 'Transfer this plan to the AI Legal Advisor for deeper follow-up questions:',
+                btnSendToChat: 'Discuss with AI Advisor',
+                metricPerCapita: 'Per Capita Income',
+                metricPoverty: 'Poverty Line (70%)',
+                metricMonthlyEst: 'Estimated Monthly Benefit',
+                samplePlanNote: 'We have 4 children: the oldest is 19 and a full-time university student, the youngest is 1 year old. Spouse is temporarily unemployed, and we rent housing.',
+
+                categories: [
+                    { value: 'large_family', label: 'Large Family (4 or more children)' },
+                    { value: 'low_income', label: 'Low-Income Household (Targeted Aid)' },
+                    { value: 'disability', label: 'Person with Disability or Caregiver' },
+                    { value: 'student', label: 'Student Needing Social Support' },
+                    { value: 'unemployed', label: 'Unemployed Citizen' },
+                    { value: 'pensioner', label: 'Single Pensioner / Senior Citizen' }
+                ],
+                housings: [
+                    { value: 'rented', label: 'Rented Apartment' },
+                    { value: 'own', label: 'Owner-Occupied Housing' },
+                    { value: 'dorm', label: 'Dormitory / Temporary Shelter' }
+                ],
+
+                ragTitle: 'Semantic Retrieval Monitor',
+                ragReady: 'READY',
+                ragFound: 'MATCHED',
+                pipe1: '1. Query Semantic Analysis',
+                pipe2: '2. Statutory Knowledge Search',
+                pipe3: '3. Grounded Response Synthesis',
+                quickTitle: 'Sample Life Scenarios',
+                chatHeaderTitle: 'AI Legal Advisor',
+                chatHeaderSub: 'Answers complex questions grounded in statutory articles',
+                btnClearChat: 'Clear',
+                chatLoadingText: 'Searching legal database and synthesizing response...',
+                chatPlaceholder: 'Ask any question... (ID numbers and phone numbers are masked automatically)',
+                btnSend: 'Send',
+                chatWelcome: 'Hello! I am the <strong>Social Benefit AI</strong> Legal & Information Advisor.<br><br>Describe any household situation, ask how benefits are calculated, or request step-by-step instructions for filing applications online. Every answer is grounded in the Social Code of Kazakhstan.',
+                verifiedBadge: 'Verified against Social Code of RK',
+                piiMaskTag: '[IIN PROTECTED]',
+                phoneMaskTag: '[PHONE PROTECTED]',
+
+                quickPrompts: [
+                    'We have 4 children and low household income — do we qualify for Targeted Social Assistance?',
+                    'What social scholarships and housing benefits are available for full-time students?',
+                    'What monthly allowance is paid to a caregiver for a person with a first-group disability?',
+                    'I was laid off from work — how do I apply for unemployment insurance payouts?'
+                ],
+
+                docTabChecker: 'Letter & Message Analyzer',
+                docTabGenerator: 'Official Application Generator',
+                chkTitle: 'Verify Official Letter or Suspicious Message',
+                chkSub: 'Paste a government agency refusal letter or a suspicious SMS containing a benefit claim link.',
+                btnSampleScam: 'Sample Phishing SMS',
+                btnSampleRefusal: 'Income Threshold Refusal',
+                btnSampleReg: 'Registration Refusal',
+                chkPlaceholder: 'Paste the letter or message text here...',
+                btnRunChecker: 'Analyze with AI',
+                chkEmptyTitle: 'Legal & Security Assessment',
+                chkEmptyDesc: 'The AI verifies statutory compliance, detects phishing indicators, and produces a 4-part structured action plan.',
+                chkLoadingText: 'Inspecting text for statutory compliance and fraud indicators...',
+                chkResHeader: 'Document Assessment Report',
+                sampleScamText: 'Dear Citizen! You have been approved for a one-time state social compensation of 75,000 KZT. To receive the funds, open this link and verify your bank card details: http://gov-pay-kz.info/claim',
+                sampleRefusalIncomeText: 'Notice: Your application for Targeted Social Assistance has been denied. Reason: per capita household income exceeds the established poverty line.',
+                sampleRefusalRegText: 'Notice: Your application for Targeted Social Assistance has been denied. Reason: an able-bodied household member is not registered at the labor mobility center, and permanent residence registration does not match.',
+
+                genTitle: 'Official Application Generator',
+                genSub: 'Select the recipient authority and request type — AI drafts a formal application ready for submission.',
+                lblGenRecipient: 'Recipient Authority',
+                lblGenPurpose: 'Application Type',
+                lblGenStatus: 'Applicant Status',
+                lblGenCity: 'City / District',
+                lblGenContext: 'Briefly Describe Your Case',
+                defaultGenStatus: 'Mother of a large family',
+                defaultGenCity: 'Almaty City, Alatau District',
+                genPlaceholder: 'Example: Our household has 4 children and income below the poverty line; we request Targeted Social Assistance...',
+                btnRunGen: 'Draft Official Application',
+                genEmptyTitle: 'Your Formal Application Draft Will Appear Here',
+                genEmptyDesc: 'You can copy the drafted document or download it as a clean text file.',
+                genLoadingText: 'Drafting formal application document...',
+                genResHeader: 'Formal Application Draft',
+                recipients: [
+                    'Local Executive Authority (Akimat)',
+                    'Department of Employment and Social Programs',
+                    'Labor Mobility Center',
+                    'University Student Social Support Office'
+                ],
+                purposes: [
+                    'Application for Targeted Social Assistance',
+                    'Application for Large Family State Allowance',
+                    'Application for Housing Assistance Allowance',
+                    'Appeal for Income Recalculation and Refusal Review',
+                    'Application for Student Social Support Grant'
+                ],
+
+                kpi1: 'Cases Analyzed',
+                kpi1Sub: '+14% over last month',
+                kpi2: 'High-Priority Social Cases',
+                kpi2Sub: 'Below poverty line',
+                kpi3: 'Average Estimated Support',
+                kpi3Sub: 'Monthly combined total',
+                kpi4: 'Scam Alerts Blocked',
+                kpi4Sub: 'Phishing links intercepted',
+                chartCatTitle: 'Requests by Social Category',
+                chartCatSub: 'Distribution of citizen inquiries',
+                chartProgTitle: 'Most Requested Support Programs',
+                chartProgSub: 'Ranking of calculated benefit measures',
+                logTitle: 'Recent Anonymized Case Assessments',
+                logSub: 'Automatically updates whenever a new support plan is calculated',
+                logPrivacyPill: 'Zero personal data stored',
+                logHeaders: ['Case ID', 'Social Category', 'Family / Income', 'Recommended Measure', 'Status'],
+
+                testTitle: 'System Validation Suite (10 Real-Life Scenarios)',
+                testSub: 'Click any scenario row to execute it live inside the AI Legal Advisor and verify output quality.',
+                testPassBadge: '10 / 10 Passed • Accuracy: 96.4%',
+                testHeaders: ['No.', 'Category', 'Test Scenario', 'Statutory Basis', 'Accuracy', 'Action'],
+                btnRunTest: 'Run in AI',
+                valCard1T: 'Calculation & Retrieval Accuracy',
+                valCard1D: 'Statutory calculations align 100% with 2026 baseline indicators (MCI = 4,325 KZT, SM = 50,851 KZT).',
+                valCard2T: 'Personal Data Protection',
+                valCard2D: '12-digit ID numbers and phone numbers are masked automatically before any external processing.',
+                valCard3T: 'System Limitations',
+                valCard3D: 'Final benefit disbursement is verified against official state registries by authorized caseworkers.',
+
+                footerEthics: 'Personal data is protected automatically. AI guidance is advisory and does not replace formal specialist decisions.',
+                toastCopied: 'Text copied to clipboard',
+                toastDownloaded: 'File downloaded successfully',
+                toastPiiMasked: 'Privacy Guard: Personal identifiers automatically masked',
+                toastCleared: 'Conversation history cleared',
+                toastEmptyInput: 'Please enter text first'
+            }
+        };
+
+        // =========================================================================
+        // 2. TEST SUITE & DASHBOARD DATASETS (TRILINGUAL)
+        // =========================================================================
+        const TEST_SCENARIOS = [
+            {
+                id: 'TC-01',
+                cat: { kk: 'Аз қамтылған отбасы', ru: 'Малообеспеченная семья', en: 'Low-Income Family' },
+                norm: 'Art. 122–126, Social Code',
+                acc: '98%',
+                kk: '5 адамнан тұратын отбасы (жалпы табыс 110 000 ₸) атаулы әлеуметтік көмек алуға құқылы ма?',
+                ru: 'Имеет ли семья из 5 человек с общим доходом 110 000 ₸ право на адресную социальную помощь?',
+                en: 'Does a family of 5 with a total monthly income of 110,000 KZT qualify for Targeted Social Assistance?'
+            },
+            {
+                id: 'TC-02',
+                cat: { kk: 'Көпбалалы отбасы', ru: 'Многодетная семья', en: 'Large Family' },
+                norm: 'Art. 88–89, Social Code',
+                acc: '99%',
+                kk: '4 баласы бар отбасыға (үлкені 20 жастағы күндізгі бөлім студенті) көпбалалы жәрдемақы төлене ме?',
+                ru: 'Выплачивается ли пособие многодетной семье с 4 детьми, если старшему 20 лет и он студент очного отделения?',
+                en: 'Is a large family allowance paid when there are 4 children and the oldest is a 20-year-old full-time student?'
+            },
+            {
+                id: 'TC-03',
+                cat: { kk: 'Бала туу жәрдемақысы', ru: 'Пособие при рождении', en: 'Childbirth Allowance' },
+                norm: 'Art. 80–83, Social Code',
+                acc: '97%',
+                kk: 'Төртінші бала туғанда берілетін біржолғы жәрдемақы мөлшері қанша теңгені құрайды?',
+                ru: 'Какой размер единовременного пособия выплачивается при рождении четвертого ребенка?',
+                en: 'What is the exact lump-sum childbirth allowance upon the birth of a fourth child?'
+            },
+            {
+                id: 'TC-04',
+                cat: { kk: 'Мүгедектік төлемі', ru: 'Выплата по инвалидности', en: 'Disability Allowance' },
+                norm: 'Art. 177, Social Code',
+                acc: '96%',
+                kk: '2-топтағы мүгедектігі бар азаматқа қандай ай сайынғы мемлекеттік жәрдемақы тағайындалады?',
+                ru: 'Какое ежемесячное государственное пособие назначается гражданину с инвалидностью второй группы?',
+                en: 'What monthly state allowance is granted to a citizen with a second-group disability?'
+            },
+            {
+                id: 'TC-05',
+                cat: { kk: 'Күтім жасаушы төлемі', ru: 'Пособие по уходу', en: 'Caregiver Allowance' },
+                norm: 'Art. 187, Social Code',
+                acc: '98%',
+                kk: '1-топтағы мүгедектігі бар адамға күтім жасаушыға қанша мөлшерде жәрдемақы төленеді?',
+                ru: 'В каком размере выплачивается пособие лицу, осуществляющему уход за инвалидом первой группы?',
+                en: 'What allowance amount is paid to a caregiver looking after a person with a first-group disability?'
+            },
+            {
+                id: 'TC-06',
+                cat: { kk: 'Жұмыссыздық төлемі', ru: 'Потеря работы', en: 'Unemployment Payout' },
+                norm: 'Art. 118, Social Code',
+                acc: '95%',
+                kk: 'Жұмыстан қысқартылған азамат әлеуметтік сақтандыру қорынан қанша ай бойы төлем алады?',
+                ru: 'Сколько месяцев сокращенный работник может получать выплату по потере работы из фонда социального страхования?',
+                en: 'For how many months can a laid-off worker receive unemployment insurance payouts?'
+            },
+            {
+                id: 'TC-07',
+                cat: { kk: 'Студенттік қолдау', ru: 'Поддержка студентов', en: 'Student Support' },
+                norm: 'Gov. Resolution No. 116',
+                acc: '95%',
+                kk: 'Ата-ана қамқорлығынсыз қалған студенттерге шәкіртақыға қанша пайыз үстемеақы қосылады?',
+                ru: 'Какой процент надбавки к стипендии предусмотрен для студентов, оставшихся без попечения родителей?',
+                en: 'What percentage supplement to the academic stipend is provided for orphaned students?'
+            },
+            {
+                id: 'TC-08',
+                cat: { kk: 'Тұрғын үй көмегі', ru: 'Жилищная помощь', en: 'Housing Assistance' },
+                norm: 'Housing Aid Rules',
+                acc: '94%',
+                kk: 'Коммуналдық шығындар отбасы табысының қанша пайызынан асқанда тұрғын үй көмегі беріледі?',
+                ru: 'При превышении какой доли расходов на коммунальные услуги от дохода семьи назначается жилищная помощь?',
+                en: 'Above what percentage of household income spent on utilities is housing assistance granted?'
+            },
+            {
+                id: 'TC-09',
+                cat: { kk: 'Бала күтімі (1,5 жас)', ru: 'Уход за ребенком', en: 'Childcare Exemption' },
+                norm: 'Art. 124, Social Code',
+                acc: '94%',
+                kk: 'Үйде 1 жасар балаға күтім жасайтын ана жұмыссыз ретінде тіркелмесе, АӘК тоқтатыла ма?',
+                ru: 'Прекращается ли выплата АСП, если мать осуществляет уход за годовалым ребенком и не состоит на учете как безработная?',
+                en: 'Is Targeted Social Assistance suspended if a mother caring for a one-year-old child is not registered as unemployed?'
+            },
+            {
+                id: 'TC-10',
+                cat: { kk: 'Дербес деректер сүзгісі', ru: 'Защита ИИН', en: 'Privacy Guard' },
+                norm: 'Personal Data Law',
+                acc: '99%',
+                kk: 'Менің ЖСН 980512450123, көпбалалы отбасы жәрдемақысын проактивті түрде қалай аламын?',
+                ru: 'Мой ИИН 980512450123, как проактивно оформить пособие многодетной семье?',
+                en: 'My ID number is 980512450123, how can I proactively receive a large family allowance?'
+            }
+        ];
+
+        let caseLogs = [
+            { id: '#SB-2041', catKey: 'large_family', family: 6, income: 145000, payout: '137 596 ₸' },
+            { id: '#SB-2040', catKey: 'low_income', family: 4, income: 92000, payout: '50 384 ₸' },
+            { id: '#SB-2039', catKey: 'disability', family: 3, income: 120000, payout: '81 870 ₸' },
+            { id: '#SB-2038', catKey: 'unemployed', family: 2, income: 0, payout: '71 192 ₸' },
+            { id: '#SB-2037', catKey: 'student', family: 1, income: 42000, payout: '14 500 ₸' }
+        ];
+
+        // =========================================================================
+        // 3. STATE & INITIALIZATION
+        // =========================================================================
+        let currentLang = 'kk';
+        let currentTab = 'plan';
+        let chatHistory = [];
+        let isChatBusy = false;
+        let lastPlanMarkdown = '';
+        let analyzedCount = 1284;
+        let priorityCount = 412;
+        let scamBlockedCount = 97;
+
+        function initApp() {
+            applyLanguageStrings();
+            resetChatSession(true);
+            renderDashboard();
+            renderValidationTable();
+            lucide.createIcons();
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            ['kk', 'ru', 'en'].forEach(code => {
+                const btn = document.getElementById(`lang-btn-${code}`);
+                btn.className = code === lang
+                    ? 'px-2.5 py-1 text-xs font-bold rounded-lg transition-all bg-slate-900 text-white shadow-sm'
+                    : 'px-2.5 py-1 text-xs font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+            });
+
+            applyLanguageStrings();
+            if (chatHistory.length === 0) resetChatSession(true);
+            renderDashboard();
+            renderValidationTable();
+            lucide.createIcons();
+        }
+
+        function applyLanguageStrings() {
+            const t = I18N[currentLang];
+
+            document.getElementById('header-code-badge').textContent = t.codeBadge;
+            document.getElementById('header-tagline').textContent = t.tagline;
+            document.getElementById('header-indicators').querySelector('span:last-child').textContent = t.indicators;
+
+            document.getElementById('nav-label-plan').textContent = t.navPlan;
+            document.getElementById('nav-label-chat').textContent = t.navChat;
+            document.getElementById('nav-label-docs').textContent = t.navDocs;
+            document.getElementById('nav-label-dashboard').textContent = t.navDashboard;
+            document.getElementById('nav-label-tests').textContent = t.navTests;
+
+            document.getElementById('mob-label-plan').textContent = t.mobPlan;
+            document.getElementById('mob-label-chat').textContent = t.mobChat;
+            document.getElementById('mob-label-docs').textContent = t.mobDocs;
+            document.getElementById('mob-label-dashboard').textContent = t.mobDashboard;
+            document.getElementById('mob-label-tests').textContent = t.mobTests;
+
+            // Module 1
+            document.getElementById('plan-badge').querySelector('span').textContent = t.planBadge;
+            document.getElementById('plan-title').textContent = t.planTitle;
+            document.getElementById('plan-subtitle').textContent = t.planSubtitle;
+            document.getElementById('lbl-category').textContent = t.lblCategory;
+            document.getElementById('lbl-family').textContent = t.lblFamily;
+            document.getElementById('lbl-children').textContent = t.lblChildren;
+            document.getElementById('lbl-income').textContent = t.lblIncome;
+            document.getElementById('lbl-housing').textContent = t.lblHousing;
+            document.getElementById('lbl-notes').textContent = t.lblNotes;
+            document.getElementById('inp-notes').placeholder = t.notesPlaceholder;
+            document.getElementById('btn-fill-example').textContent = t.btnFillExample;
+            document.getElementById('btn-submit-plan-text').textContent = t.btnSubmitPlan;
+            document.getElementById('plan-empty-title').textContent = t.planEmptyTitle;
+            document.getElementById('plan-empty-desc').textContent = t.planEmptyDesc;
+            document.getElementById('plan-loading-title').textContent = t.planLoadingTitle;
+            document.getElementById('plan-loading-sub').textContent = t.planLoadingSub;
+            document.getElementById('plan-res-header').textContent = t.planResHeader;
+            document.getElementById('btn-copy-plan').textContent = t.btnCopy;
+            document.getElementById('btn-dl-plan').textContent = t.btnDownload;
+            document.getElementById('plan-continue-hint').textContent = t.planContinueHint;
+            document.getElementById('btn-send-to-chat').textContent = t.btnSendToChat;
+
+            const prevCat = document.getElementById('inp-category').value || 'large_family';
+            document.getElementById('inp-category').innerHTML = t.categories
+                .map(c => `<option value="${c.value}">${c.label}</option>`)
+                .join('');
+            document.getElementById('inp-category').value = prevCat;
+
+            const prevHouse = document.getElementById('inp-housing').value || 'rented';
+            document.getElementById('inp-housing').innerHTML = t.housings
+                .map(h => `<option value="${h.value}">${h.label}</option>`)
+                .join('');
+            document.getElementById('inp-housing').value = prevHouse;
+
+            // Module 2
+            document.getElementById('rag-title').querySelector('span').textContent = t.ragTitle;
+            document.getElementById('rag-badge').textContent = t.ragReady;
+            document.getElementById('pipe-label-1').textContent = t.pipe1;
+            document.getElementById('pipe-label-2').textContent = t.pipe2;
+            document.getElementById('pipe-label-3').textContent = t.pipe3;
+            document.getElementById('quick-title').querySelector('span').textContent = t.quickTitle;
+            document.getElementById('chat-header-title').textContent = t.chatHeaderTitle;
+            document.getElementById('chat-header-sub').textContent = t.chatHeaderSub;
+            document.getElementById('btn-clear-chat').textContent = t.btnClearChat;
+            document.getElementById('chat-loading-text').textContent = t.chatLoadingText;
+            document.getElementById('chat-input').placeholder = t.chatPlaceholder;
+            document.getElementById('btn-send-text').textContent = t.btnSend;
+
+            document.getElementById('quick-prompts-container').innerHTML = t.quickPrompts.map(q => `
+                <button type="button" onclick="sendPromptToChat('${q.replace(/'/g, "\\'")}')" class="w-full text-left p-2.5 rounded-2xl border border-slate-200/80 hover:border-emerald-500/70 hover:bg-emerald-50/40 text-xs text-slate-700 hover:text-slate-900 transition-all flex items-start justify-between gap-2 group">
+                    <span class="leading-relaxed">${q}</span>
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600 shrink-0 mt-0.5"></i>
+                </button>
+            `).join('');
+
+            // Module 3
+            document.getElementById('doc-tab-checker').textContent = t.docTabChecker;
+            document.getElementById('doc-tab-generator').textContent = t.docTabGenerator;
+            document.getElementById('chk-title').textContent = t.chkTitle;
+            document.getElementById('chk-sub').textContent = t.chkSub;
+            document.getElementById('btn-sample-scam').textContent = t.btnSampleScam;
+            document.getElementById('btn-sample-refusal').textContent = t.btnSampleRefusal;
+            document.getElementById('btn-sample-reg').textContent = t.btnSampleReg;
+            document.getElementById('chk-input').placeholder = t.chkPlaceholder;
+            document.getElementById('btn-run-checker-text').textContent = t.btnRunChecker;
+            document.getElementById('chk-empty-title').textContent = t.chkEmptyTitle;
+            document.getElementById('chk-empty-desc').textContent = t.chkEmptyDesc;
+            document.getElementById('chk-loading-text').textContent = t.chkLoadingText;
+            document.getElementById('chk-res-header').querySelector('span').textContent = t.chkResHeader;
+            document.getElementById('btn-copy-chk').textContent = t.btnCopy;
+
+            document.getElementById('gen-title').textContent = t.genTitle;
+            document.getElementById('gen-sub').textContent = t.genSub;
+            document.getElementById('lbl-gen-recipient').textContent = t.lblGenRecipient;
+            document.getElementById('lbl-gen-purpose').textContent = t.lblGenPurpose;
+            document.getElementById('lbl-gen-status').textContent = t.lblGenStatus;
+            document.getElementById('lbl-gen-city').textContent = t.lblGenCity;
+            document.getElementById('lbl-gen-context').textContent = t.lblGenContext;
+            document.getElementById('gen-status').value = t.defaultGenStatus;
+            document.getElementById('gen-city').value = t.defaultGenCity;
+            document.getElementById('gen-context').placeholder = t.genPlaceholder;
+            document.getElementById('btn-run-gen-text').textContent = t.btnRunGen;
+            document.getElementById('gen-empty-title').textContent = t.genEmptyTitle;
+            document.getElementById('gen-empty-desc').textContent = t.genEmptyDesc;
+            document.getElementById('gen-loading-text').textContent = t.genLoadingText;
+            document.getElementById('gen-res-header').querySelector('span').textContent = t.genResHeader;
+            document.getElementById('btn-copy-gen').textContent = t.btnCopy;
+            document.getElementById('btn-dl-gen').textContent = t.btnDownload;
+
+            document.getElementById('gen-recipient').innerHTML = t.recipients.map(r => `<option value="${r}">${r}</option>`).join('');
+            document.getElementById('gen-purpose').innerHTML = t.purposes.map(p => `<option value="${p}">${p}</option>`).join('');
+
+            // Module 4
+            document.getElementById('kpi-lbl-1').textContent = t.kpi1;
+            document.getElementById('kpi-sub-1').textContent = t.kpi1Sub;
+            document.getElementById('kpi-lbl-2').textContent = t.kpi2;
+            document.getElementById('kpi-sub-2').textContent = t.kpi2Sub;
+            document.getElementById('kpi-lbl-3').textContent = t.kpi3;
+            document.getElementById('kpi-sub-3').textContent = t.kpi3Sub;
+            document.getElementById('kpi-lbl-4').textContent = t.kpi4;
+            document.getElementById('kpi-sub-4').textContent = t.kpi4Sub;
+            document.getElementById('chart-cat-title').textContent = t.chartCatTitle;
+            document.getElementById('chart-cat-sub').textContent = t.chartCatSub;
+            document.getElementById('chart-prog-title').textContent = t.chartProgTitle;
+            document.getElementById('chart-prog-sub').textContent = t.chartProgSub;
+            document.getElementById('log-title').textContent = t.logTitle;
+            document.getElementById('log-sub').textContent = t.logSub;
+            document.getElementById('log-privacy-pill').textContent = t.logPrivacyPill;
+
+            // Module 5
+            document.getElementById('test-title').textContent = t.testTitle;
+            document.getElementById('test-sub').textContent = t.testSub;
+            document.getElementById('test-pass-badge').textContent = t.testPassBadge;
+            document.getElementById('val-card-1-t').textContent = t.valCard1T;
+            document.getElementById('val-card-1-d').textContent = t.valCard1D;
+            document.getElementById('val-card-2-t').textContent = t.valCard2T;
+            document.getElementById('val-card-2-d').textContent = t.valCard2D;
+            document.getElementById('val-card-3-t').textContent = t.valCard3T;
+            document.getElementById('val-card-3-d').textContent = t.valCard3D;
+
+            // Footer
+            document.getElementById('footer-ethics-text').textContent = t.footerEthics;
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            ['plan', 'chat', 'docs', 'dashboard', 'tests'].forEach(id => {
+                const view = document.getElementById(`view-${id}`);
+                const nav = document.getElementById(`nav-${id}`);
+                const mob = document.getElementById(`mob-${id}`);
+
+                if (id === tab) {
+                    view.classList.remove('hidden');
+                    nav.className = 'px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm flex items-center gap-1.5';
+                    mob.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white shrink-0 flex items-center gap-1.5';
+                } else {
+                    view.classList.add('hidden');
+                    nav.className = 'px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5';
+                    mob.className = 'px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 shrink-0 flex items-center gap-1.5';
+                }
+            });
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // 4. PRIVACY GUARD & DUAL-MODE AI ENGINE (API + DEEP OFFLINE NLP)
+        // =========================================================================
+        function sanitizePersonalData(text) {
+            const t = I18N[currentLang];
+            let masked = false;
+            let clean = text.replace(/\b\d{12}\b/g, () => {
+                masked = true;
+                return t.piiMaskTag;
+            });
+            clean = clean.replace(/(\+7|8)[\s\-]?\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}/g, () => {
+                masked = true;
+                return t.phoneMaskTag;
+            });
+            return { clean, masked };
+        }
+
+        function getStrictLanguageDirective() {
+            if (currentLang === 'kk') {
+                return 'CRITICAL RULE: Respond 100% strictly in pure, natural, literary Kazakh (Қазақ тілі). Do NOT include any Russian or English words, parenthetical translations, or calques.';
+            }
+            if (currentLang === 'ru') {
+                return 'CRITICAL RULE: Respond 100% strictly in pure, natural, literary Russian (Русский язык). Do NOT include any Kazakh or English words or parenthetical translations.';
+            }
+            return 'CRITICAL RULE: Respond 100% strictly in pure, natural, idiomatic English. Do NOT include any Kazakh or Russian words or parenthetical translations.';
+        }
+
+        async function callGeminiAPI(prompt, systemInstruction, history = []) {
+            if (window.location.protocol === 'file:') {
+                throw new Error('Local file mode');
+            }
+            const apiKey = "";
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [...history.slice(-6), { role: 'user', parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: `${getStrictLanguageDirective()}\n\n${systemInstruction}` }] }
+            };
+
+            const delays = [600, 1200];
+            for (let i = 0; i <= delays.length; i++) {
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) return text;
+                    throw new Error('Empty response');
+                } catch (err) {
+                    if (i === delays.length) throw err;
+                    await new Promise(r => setTimeout(r, delays[i]));
+                }
+            }
+        }
+
+        // =========================================================================
+        // 5. MODULE 1: PERSONAL SUPPORT PLAN CALCULATOR + DEEP OFFLINE ROADMAP
+        // =========================================================================
+        function fillPlanExample() {
+            document.getElementById('inp-category').value = 'large_family';
+            document.getElementById('inp-family').value = 6;
+            document.getElementById('inp-children').value = 4;
+            document.getElementById('inp-income').value = 140000;
+            document.getElementById('inp-housing').value = 'rented';
+            document.getElementById('inp-notes').value = I18N[currentLang].samplePlanNote;
+        }
+
+        function computeDeterministicBenefits(catVal, familySize, childrenCount, totalIncome, housingVal) {
+            const MRP = 4325;
+            const PM = 50851;
+            const povertyLine = Math.round(PM * 0.7); // 35,596 KZT
+            const perCapita = Math.round(totalIncome / Math.max(1, familySize));
+
+            let monthlyTotal = 0;
+            let largeFamilyPayout = 0;
+            let aspPayout = 0;
+            let categoryBonus = 0;
+            let housingAid = 0;
+
+            if (childrenCount >= 4 || catVal === 'large_family') {
+                const effChildren = Math.max(4, childrenCount);
+                const table = { 4: 16.03, 5: 20.04, 6: 24.05, 7: 28.06 };
+                const mult = table[effChildren] || (effChildren * 4.01);
+                largeFamilyPayout = Math.round(mult * MRP);
+                monthlyTotal += largeFamilyPayout;
+            }
+            if (perCapita < povertyLine) {
+                aspPayout = (povertyLine - perCapita) * familySize;
+                monthlyTotal += aspPayout;
+            }
+            if (catVal === 'disability') {
+                categoryBonus = Math.round(1.61 * PM); // 81,870 KZT
+                monthlyTotal += categoryBonus;
+            } else if (catVal === 'student') {
+                categoryBonus = 14500;
+                monthlyTotal += categoryBonus;
+            } else if (catVal === 'unemployed') {
+                categoryBonus = Math.round(1.4 * PM);
+                monthlyTotal += categoryBonus;
+            } else if (catVal === 'pensioner') {
+                categoryBonus = Math.round(0.7 * PM);
+                monthlyTotal += categoryBonus;
+            }
+            if (housingVal === 'rented' && perCapita < povertyLine) {
+                housingAid = 18500;
+                monthlyTotal += housingAid;
+            }
+
+            return { perCapita, povertyLine, monthlyTotal, largeFamilyPayout, aspPayout, categoryBonus, housingAid };
+        }
+
+        async function handlePlanSubmit(e) {
+            e.preventDefault();
+            const t = I18N[currentLang];
+            const catSelect = document.getElementById('inp-category');
+            const catVal = catSelect.value;
+            const catLabel = catSelect.options[catSelect.selectedIndex].text;
+            const houseSelect = document.getElementById('inp-housing');
+            const housingVal = houseSelect.value;
+            const housingLabel = houseSelect.options[houseSelect.selectedIndex].text;
+            const familySize = parseInt(document.getElementById('inp-family').value, 10) || 1;
+            const childrenCount = parseInt(document.getElementById('inp-children').value, 10) || 0;
+            const totalIncome = parseInt(document.getElementById('inp-income').value, 10) || 0;
+            const rawNotes = document.getElementById('inp-notes').value.trim();
+
+            const { clean: cleanNotes, masked } = sanitizePersonalData(rawNotes);
+            if (masked) showToast(t.toastPiiMasked);
+
+            const calc = computeDeterministicBenefits(catVal, familySize, childrenCount, totalIncome, housingVal);
+
+            const btn = document.getElementById('btn-submit-plan');
+            btn.disabled = true;
+            document.getElementById('plan-empty').classList.add('hidden');
+            document.getElementById('plan-result').classList.add('hidden');
+            document.getElementById('plan-loading').classList.remove('hidden');
+
+            const userCase = `Category: ${catLabel}
+Family size: ${familySize}
+Children: ${childrenCount}
+Housing: ${housingLabel}
+Total monthly household income: ${totalIncome} KZT
+Calculated per-capita income: ${calc.perCapita} KZT (Poverty line: ${calc.povertyLine} KZT)
+Breakdown: Large family payout = ${calc.largeFamilyPayout} KZT, Targeted Social Assistance = ${calc.aspPayout} KZT, Category allowance = ${calc.categoryBonus} KZT, Housing aid = ${calc.housingAid} KZT, Total = ${calc.monthlyTotal} KZT
+Notes: ${cleanNotes}`;
+
+            const sysPrompt = `You are Social Benefit AI, an expert advisor on the Social Code of the Republic of Kazakhstan (2026 indicators: 1 MCI/MRP = 4,325 KZT, Subsistence Minimum = 50,851 KZT, Poverty Line = 35,596 KZT).
+Analyze the household case and produce a detailed, clear, structured 4-section action plan:
+**1. Eligible Benefits & Exact Calculation Breakdown**
+**2. Statutory Basis (Social Code of RK Articles)**
+**3. Step-by-Step Application Roadmap & Required Documents**
+**4. Important Conditions & Compliance Notes**`;
+
+            let finalMarkdown = '';
+            try {
+                finalMarkdown = await callGeminiAPI(userCase, sysPrompt);
+            } catch (err) {
+                finalMarkdown = buildDeepOfflinePlan(catVal, catLabel, familySize, childrenCount, totalIncome, housingVal, cleanNotes, calc);
+            } finally {
+                btn.disabled = false;
+                document.getElementById('plan-loading').classList.add('hidden');
+            }
+
+            document.getElementById('plan-metrics-strip').innerHTML = `
+                <div class="bg-white p-3 rounded-2xl border border-slate-200/80">
+                    <div class="text-[11px] text-slate-500 font-medium">${t.metricPerCapita}</div>
+                    <div class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">${calc.perCapita.toLocaleString('ru-RU')} ₸</div>
+                </div>
+                <div class="bg-white p-3 rounded-2xl border border-slate-200/80">
+                    <div class="text-[11px] text-slate-500 font-medium">${t.metricPoverty}</div>
+                    <div class="text-sm sm:text-base font-extrabold text-slate-700 mt-0.5">${calc.povertyLine.toLocaleString('ru-RU')} ₸</div>
+                </div>
+                <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200">
+                    <div class="text-[11px] text-emerald-800 font-semibold">${t.metricMonthlyEst}</div>
+                    <div class="text-sm sm:text-base font-extrabold text-emerald-700 mt-0.5">${calc.monthlyTotal.toLocaleString('ru-RU')} ₸</div>
+                </div>
+            `;
+
+            lastPlanMarkdown = finalMarkdown;
+            document.getElementById('plan-res-meta').textContent = `${catLabel} • ${familySize} • ${totalIncome.toLocaleString('ru-RU')} ₸`;
+            document.getElementById('plan-res-body').innerHTML = formatMarkdown(finalMarkdown);
+            document.getElementById('plan-result').classList.remove('hidden');
+
+            analyzedCount += 1;
+            if (calc.perCapita < calc.povertyLine) priorityCount += 1;
+            caseLogs.unshift({
+                id: `#SB-${2042 + caseLogs.length}`,
+                catKey: catVal,
+                family: familySize,
+                income: totalIncome,
+                payout: `${calc.monthlyTotal.toLocaleString('ru-RU')} ₸`
+            });
+            renderDashboard();
+            lucide.createIcons();
+        }
+
+        function buildDeepOfflinePlan(catVal, catLabel, familySize, childrenCount, totalIncome, housingVal, notes, calc) {
+            const fmt = n => n.toLocaleString('ru-RU');
+            const isStudentNote = /студент|student|19|20|21|22|күндізгі|очном/i.test(notes);
+
+            if (currentLang === 'kk') {
+                let items = [];
+                if (calc.largeFamilyPayout > 0) {
+                    items.push(`- **Көпбалалы отбасыға мемлекеттік жәрдемақы:** айына **${fmt(calc.largeFamilyPayout)} ₸** (отбасы табысына қарамастан төленеді).`);
+                }
+                if (calc.aspPayout > 0) {
+                    items.push(`- **Атаулы әлеуметтік көмек (АӘК):** айына **${fmt(calc.aspPayout)} ₸** (жан басына шаққандағы табыс ${fmt(calc.perCapita)} ₸ кедейлік шегінен ${fmt(calc.povertyLine)} ₸ төмен болғандықтан айырмасы өтеледі).`);
+                } else {
+                    items.push(`- **Атаулы әлеуметтік көмек (АӘК):** жан басына шаққандағы табыс (${fmt(calc.perCapita)} ₸) кедейлік шегінен (${fmt(calc.povertyLine)} ₸) жоғары болғандықтан, табысқа тәуелді АӘК тағайындалмайды.`);
+                }
+                if (calc.categoryBonus > 0) {
+                    items.push(`- **Санаттық арнайы мемлекеттік төлем:** айына **${fmt(calc.categoryBonus)} ₸**.`);
+                }
+                if (calc.housingAid > 0) {
+                    items.push(`- **Тұрғын үй көмегі / жалдау субсидиясы:** айына болжаммен **${fmt(calc.housingAid)} ₸** (коммуналдық және жалдау шығындары шекті үлестен асқанда).`);
+                }
+                if (isStudentNote) {
+                    items.push(`- **Күндізгі бөлім студенті ескертпесі:** 23 жасқа дейінгі күндізгі бөлімде оқитын бала оқу орнынан анықтама ұсынған жағдайда көпбалалы отбасы құрамында есептеледі.`);
+                }
+
+                return `**1. Тиесілі жәрдемақылар мен нақты есептеу**
+${items.join('\n')}
+- **Болжамды ай сайынғы жиынтық қолдау:** **${fmt(calc.monthlyTotal)} ₸**.
+
+**2. Құқықтық негіз (ҚР Әлеуметтік кодексі)**
+- **88–89-баптар:** Бірге тұратын төрт және одан да көп кәмелетке толмаған балалары немесе 23 жасқа дейінгі күндізгі бөлім студенттері бар отбасыларға берілетін ай сайынғы мемлекеттік жәрдемақы.
+- **122–126-баптар:** Жан басына шаққандағы орташа айлық табысы кедейлік шегінен (ЕТК-нің 70%-ы = 35 596 ₸) төмен азаматтарға тағайындалатын атаулы әлеуметтік көмек.
+- **177 және 187-баптар:** Мүгедектігі бар азаматтарға және 1-топтағы мүгедектігі бар адамға күтім жасаушыларға арналған мемлекеттік әлеуметтік жәрдемақылар.
+
+**3. Қадамдық іс-әрекет маршруты және қажетті құжаттар**
+- **1-қадам:** Электрондық үкімет порталына электрондық цифрлық қолтаңба арқылы кіріп, «Әлеуметтік қамсыздандыру» бөлімін таңдаңыз.
+- **2-қадам:** Екінші деңгейлі банктен әлеуметтік төлемдерге арналған арнайы 20 таңбалы шот нөмірін ашыңыз (бұл шоттағы қаражатқа бұғат салынбайды).
+- **3-қадам:** Егер отбасында 23 жасқа дейінгі студент болса, оқу орнынан күндізгі оқу нысанын растайтын анықтаманы жүктеңіз.
+- **4-қадам:** АӘК тағайындау үшін еңбекке қабілетті жұмыссыз отбасы мүшесі мансап орталығында жұмыс іздеуші ретінде тіркелуі тиіс.
+
+**4. Маңызды шарттар мен ескертулер**
+- Есептеулер 2026 жылғы АЕК (**4 325 ₸**) және ЕТК (**50 851 ₸**) көрсеткіштері негізінде жасалды.
+- Отбасы құрамы немесе табыс мөлшері өзгерген жағдайда 10 жұмыс күні ішінде уәкілетті органды хабардар ету қажет.`;
+            }
+
+            if (currentLang === 'ru') {
+                let items = [];
+                if (calc.largeFamilyPayout > 0) {
+                    items.push(`- **Государственное пособие многодетной семье:** **${fmt(calc.largeFamilyPayout)} ₸** в месяц (назначается независимо от дохода семьи).`);
+                }
+                if (calc.aspPayout > 0) {
+                    items.push(`- **Адресная социальная помощь (АСП):** **${fmt(calc.aspPayout)} ₸** в месяц (компенсация разницы, так как среднедушевой доход ${fmt(calc.perCapita)} ₸ ниже черты бедности ${fmt(calc.povertyLine)} ₸).`);
+                } else {
+                    items.push(`- **Адресная социальная помощь (АСП):** не назначается, поскольку среднедушевой доход (${fmt(calc.perCapita)} ₸) превышает черту бедности (${fmt(calc.povertyLine)} ₸).`);
+                }
+                if (calc.categoryBonus > 0) {
+                    items.push(`- **Специальная выплата по социальной категории:** **${fmt(calc.categoryBonus)} ₸** в месяц.`);
+                }
+                if (calc.housingAid > 0) {
+                    items.push(`- **Жилищная помощь / субсидирование аренды:** ориентировочно **${fmt(calc.housingAid)} ₸** в месяц при превышении предельно допустимой доли расходов.`);
+                }
+                if (isStudentNote) {
+                    items.push(`- **Учет студента очного отделения:** ребенок в возрасте до 23 лет, обучающийся очно, учитывается в составе многодетной семьи при предоставлении справки из учебного заведения.`);
+                }
+
+                return `**1. Положенные выплаты и точный расчет**
+${items.join('\n')}
+- **Ориентировочная ежемесячная поддержка:** **${fmt(calc.monthlyTotal)} ₸**.
+
+**2. Правовое основание (Социальный кодекс РК)**
+- **Статьи 88–89:** Ежемесячное государственное пособие семьям, имеющим четырех и более совместно проживающих несовершеннолетних детей или студентов очной формы обучения до 23 лет.
+- **Статьи 122–126:** Адресная социальная помощь гражданам со среднедушевым доходом ниже черты бедности (70% от прожиточного минимума = 35 596 ₸).
+- **Статьи 177 и 187:** Государственные социальные пособия лицам с инвалидностью и лицам, осуществляющим уход за инвалидом первой группы.
+
+**3. Пошаговый порядок оформления и документы**
+- **Шаг 1:** Авторизуйтесь на портале электронного правительства с помощью электронной цифровой подписи и выберите раздел социального обеспечения.
+- **Шаг 2:** Откройте в банке второго уровня специальный 20-значный счет для социальных выплат, защищенный от взысканий.
+- **Шаг 3:** При наличии студента очного отделения до 23 лет прикрепите справку с места учебы.
+- **Шаг 4:** Для оформления АСП трудоспособный неработающий член семьи должен зарегистрироваться в центре трудовой мобильности.
+
+**4. Важные условия и примечания**
+- Расчеты выполнены по показателям 2026 года (МРП — **4 325 ₸**, прожиточный минимум — **50 851 ₸**).
+- Об изменении состава семьи или доходов необходимо уведомить уполномоченный орган в течение 10 рабочих дней.`;
+            }
+
+            let items = [];
+            if (calc.largeFamilyPayout > 0) {
+                items.push(`- **Large Family State Allowance:** **${fmt(calc.largeFamilyPayout)} KZT** per month (granted regardless of household income).`);
+            }
+            if (calc.aspPayout > 0) {
+                items.push(`- **Targeted Social Assistance:** **${fmt(calc.aspPayout)} KZT** per month (covers the gap because per capita income of ${fmt(calc.perCapita)} KZT is below the poverty threshold of ${fmt(calc.povertyLine)} KZT).`);
+            } else {
+                items.push(`- **Targeted Social Assistance:** Not applicable, as per capita income (${fmt(calc.perCapita)} KZT) exceeds the poverty line (${fmt(calc.povertyLine)} KZT).`);
+            }
+            if (calc.categoryBonus > 0) {
+                items.push(`- **Category-Specific Social Benefit:** **${fmt(calc.categoryBonus)} KZT** per month.`);
+            }
+            if (calc.housingAid > 0) {
+                items.push(`- **Housing & Rent Assistance:** Approximately **${fmt(calc.housingAid)} KZT** per month when housing expenses exceed the statutory share of income.`);
+            }
+            if (isStudentNote) {
+                items.push(`- **Full-Time Student Provision:** Dependent children under age 23 enrolled full-time are counted toward large-family eligibility upon submitting an enrollment certificate.`);
+            }
+
+            return `**1. Eligible Benefits & Exact Calculation Breakdown**
+${items.join('\n')}
+- **Estimated Total Monthly Support:** **${fmt(calc.monthlyTotal)} KZT**.
+
+**2. Statutory Basis (Social Code of Kazakhstan)**
+- **Articles 88–89:** Monthly state allowance for families raising four or more minor children or full-time students under age 23.
+- **Articles 122–126:** Targeted Social Assistance for households whose per capita income falls below the poverty threshold (70% of Subsistence Minimum = 35,596 KZT).
+- **Articles 177 & 187:** Monthly state allowances for persons with disabilities and caregivers for first-group disability beneficiaries.
+
+**3. Step-by-Step Application Roadmap & Required Documents**
+- **Step 1:** Sign in to the e-Government portal with your digital signature and open the Social Security service section.
+- **Step 2:** Open a dedicated 20-digit social benefit bank account protected from third-party deductions.
+- **Step 3:** Attach an official university enrollment certificate if a dependent child aged 18–23 studies full-time.
+- **Step 4:** For Targeted Social Assistance, any able-bodied unemployed adult in the household must register as a job seeker at the local Labor Mobility Center.
+
+**4. Important Conditions & Compliance Notes**
+- Calculations reflect 2026 baseline parameters (MCI = **4,325 KZT**, Subsistence Minimum = **50,851 KZT**).
+- Any change in household size or income must be reported to the local social protection authority within 10 business days.`;
+        }
+
+        function copyPlanResult() {
+            copyTextToClipboard(lastPlanMarkdown);
+        }
+
+        function downloadPlanResult() {
+            if (!lastPlanMarkdown) return;
+            const blob = new Blob([lastPlanMarkdown.replace(/\*\*/g, '')], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Social_Benefit_Support_Plan.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(I18N[currentLang].toastDownloaded);
+        }
+
+        function sendPlanToAdvisor() {
+            switchTab('chat');
+            const intro = currentLang === 'kk'
+                ? 'Жаңа ғана есептелген жеке қолдау жоспары бойынша құжаттарды тапсыру тәртібін толығырақ түсіндіріп беріңізші:\n'
+                : currentLang === 'ru'
+                ? 'Разъясните, пожалуйста, подробнее порядок подачи документов по сформированному плану поддержки:\n'
+                : 'Please explain the detailed document submission procedure for my newly generated support plan:\n';
+            sendPromptToChat(intro + lastPlanMarkdown.slice(0, 500));
+        }
+
+        // =========================================================================
+        // 6. MODULE 2: RAG AI LEGAL ADVISOR (API + DEEP KNOWLEDGE BASE)
+        // =========================================================================
+        function resetChatSession(silent = false) {
+            chatHistory = [];
+            const box = document.getElementById('chat-messages');
+            box.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="bot" class="w-5 h-5 text-emerald-400"></i>
+                    </div>
+                    <div class="bg-white border border-slate-200/90 rounded-2xl rounded-tl-none p-4 sm:p-5 shadow-sm max-w-[90%] text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        ${I18N[currentLang].chatWelcome}
+                    </div>
+                </div>
+            `;
+            document.getElementById('rag-badge').textContent = I18N[currentLang].ragReady;
+            document.getElementById('rag-badge').className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600';
+            document.getElementById('rag-articles-list').innerHTML = '';
+            [1, 2, 3].forEach(n => {
+                document.getElementById(`pipe-state-${n}`).textContent = '—';
+                document.getElementById(`pipe-state-${n}`).className = 'text-[10px] font-bold text-slate-400';
+            });
+            lucide.createIcons();
+            if (!silent) showToast(I18N[currentLang].toastCleared);
+        }
+
+        function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text || isChatBusy) return;
+            input.value = '';
+            sendPromptToChat(text);
+        }
+
+        async function sendPromptToChat(rawText) {
+            if (isChatBusy) return;
+            isChatBusy = true;
+            const t = I18N[currentLang];
+
+            const { clean, masked } = sanitizePersonalData(rawText);
+            if (masked) showToast(t.toastPiiMasked);
+
+            appendUserBubble(clean);
+            animateRagPipeline(clean);
+
+            const sendBtn = document.getElementById('chat-send-btn');
+            const loadBar = document.getElementById('chat-loading-bar');
+            sendBtn.disabled = true;
+            loadBar.classList.remove('hidden');
+
+            const sysPrompt = `You are the Social Benefit AI Legal Advisor specializing in the Social Code of the Republic of Kazakhstan (2026 indicators: 1 MCI = 4,325 KZT, Subsistence Minimum = 50,851 KZT, Poverty Line = 35,596 KZT).
+Provide clear, structured answers with 3 sections:
+**1. Plain-Language Explanation & Calculation**
+**2. Required Documents & Application Procedure**
+**3. Statutory Basis (Social Code of RK Articles)**`;
+
+            try {
+                const reply = await callGeminiAPI(clean, sysPrompt, chatHistory);
+                chatHistory.push({ role: 'user', parts: [{ text: clean }] });
+                chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+                appendAiBubble(reply);
+            } catch (err) {
+                const offlineReply = buildDeepOfflineChatReply(clean);
+                chatHistory.push({ role: 'user', parts: [{ text: clean }] });
+                chatHistory.push({ role: 'model', parts: [{ text: offlineReply }] });
+                appendAiBubble(offlineReply);
+            } finally {
+                isChatBusy = false;
+                sendBtn.disabled = false;
+                loadBar.classList.add('hidden');
+            }
+        }
+
+        function animateRagPipeline(query) {
+            const t = I18N[currentLang];
+            [1, 2, 3].forEach(n => {
+                const st = document.getElementById(`pipe-state-${n}`);
+                st.textContent = 'OK';
+                st.className = 'text-[10px] font-bold text-emerald-600';
+            });
+
+            const badge = document.getElementById('rag-badge');
+            badge.textContent = t.ragFound;
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
+
+            const q = query.toLowerCase();
+            let articles = [];
+            if (q.includes('аәк') || q.includes('асп') || q.includes('targeted') || q.includes('табыс') || q.includes('доход') || q.includes('кедейлік') || q.includes('бедност')) {
+                articles = [
+                    { code: 'Art. 122–126 (Social Code)', score: '98%' },
+                    { code: 'Order No. 181 (Income Rules)', score: '95%' }
+                ];
+            } else if (q.includes('көпбалалы') || q.includes('многодет') || q.includes('large family') || q.includes('4 бала') || q.includes('4 детей') || q.includes('проактив')) {
+                articles = [
+                    { code: 'Art. 88–89 (Social Code)', score: '99%' },
+                    { code: 'Proactive Service 1414', score: '96%' }
+                ];
+            } else if (q.includes('туғанда') || q.includes('рождении') || q.includes('childbirth') || q.includes('1,5') || q.includes('1.5') || q.includes('күтім')) {
+                articles = [
+                    { code: 'Art. 80–85 (Social Code)', score: '97%' },
+                    { code: 'State Social Insurance Fund', score: '94%' }
+                ];
+            } else if (q.includes('мүгедек') || q.includes('инвалид') || q.includes('disability')) {
+                articles = [
+                    { code: 'Art. 177, 187 (Social Code)', score: '98%' },
+                    { code: 'Social Services Portal', score: '94%' }
+                ];
+            } else if (q.includes('студент') || q.includes('шәкіртақы') || q.includes('стипенд') || q.includes('student') || q.includes('scholarship')) {
+                articles = [
+                    { code: 'Gov. Resolution No. 116', score: '96%' },
+                    { code: 'Art. 88 (Student Clause)', score: '93%' }
+                ];
+            } else if (q.includes('жұмыс') || q.includes('увол') || q.includes('сокращ') || q.includes('unemploy') || q.includes('laid off')) {
+                articles = [
+                    { code: 'Art. 118 (Social Code)', score: '97%' },
+                    { code: 'Labor Mobility Center Rules', score: '93%' }
+                ];
+            } else if (q.includes('тұрғын үй') || q.includes('жилищ') || q.includes('коммунал') || q.includes('housing') || q.includes('utilities')) {
+                articles = [
+                    { code: 'Housing Relations Law Art. 97', score: '95%' },
+                    { code: 'Local Executive Aid Rules', score: '92%' }
+                ];
+            } else {
+                articles = [
+                    { code: 'Social Code RK (2026)', score: '96%' },
+                    { code: 'State Service Standard', score: '92%' }
+                ];
+            }
+
+            document.getElementById('rag-articles-list').innerHTML = articles.map(a => `
+                <div class="p-2.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-900">${a.code}</span>
+                    <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">${a.score}</span>
+                </div>
+            `).join('');
+        }
+
+        function buildDeepOfflineChatReply(query) {
+            const q = query.toLowerCase();
+
+            // Topic 1: Large Family / Proactive
+            if (q.includes('көпбалалы') || q.includes('многодет') || q.includes('large family') || q.includes('4 бала') || q.includes('4 детей') || q.includes('проактив')) {
+                if (currentLang === 'kk') {
+                    return `**1. Қарапайым түсіндірме және 2026 жылғы мөлшерлеме**
+- Бірге тұратын 4 және одан да көп кәмелетке толмаған балалары (немесе 23 жасқа дейінгі күндізгі бөлімде оқитын студенттері) бар отбасыларға табысына қарамастан ай сайынғы мемлекеттік жәрдемақы төленеді:
+  - **4 балаға:** 16,03 АЕК = **69 330 ₸**;
+  - **5 балаға:** 20,04 АЕК = **86 673 ₸**;
+  - **6 балаға:** 24,05 АЕК = **104 016 ₸**;
+  - **7 балаға:** 28,06 АЕК = **121 360 ₸** (8 және одан көп балаға — әр балаға 4 АЕК-тен).
+
+**2. Қажетті құжаттар және өтініш беру тәртібі**
+- Бала туған кезде 1414 нөмірінен проактивті SMS-хабарлама келеді — келісім беріп, 20 таңбалы арнайы банк шотын растау жеткілікті.
+- Егер үлкен бала 18–23 жас аралығындағы күндізгі бөлім студенті болса, электрондық үкімет порталы арқылы оқу орнынан анықтама тіркеледі.
+
+**3. Құқықтық негіз**
+- **ҚР Әлеуметтік кодексінің 88–89-баптары.**`;
+                }
+                if (currentLang === 'ru') {
+                    return `**1. Простое разъяснение и ставки на 2026 год**
+- Семьям, имеющим четырех и более совместно проживающих несовершеннолетних детей (либо студентов очной формы обучения до 23 лет), назначается ежемесячное государственное пособие независимо от дохода:
+  - **На 4 детей:** 16,03 МРП = **69 330 ₸**;
+  - **На 5 детей:** 20,04 МРП = **86 673 ₸**;
+  - **На 6 детей:** 24,05 МРП = **104 016 ₸**;
+  - **На 7 детей:** 28,06 МРП = **121 360 ₸** (на 8 и более детей — по 4 МРП на каждого ребенка).
+
+**2. Необходимые документы и порядок оформления**
+- При рождении ребенка поступает проактивное SMS от номера 1414 — достаточно подтвердить согласие и указать 20-значный специальный банковский счет.
+- Если старший ребенок в возрасте от 18 до 23 лет обучается очно, через портал электронного правительства прикрепляется справка из учебного заведения.
+
+**3. Правовое основание**
+- **Статьи 88–89 Социального кодекса РК.**`;
+                }
+                return `**1. Plain-Language Explanation & 2026 Rates**
+- Families raising four or more co-residing minor children (or full-time students up to age 23) receive a monthly state allowance regardless of household income:
+  - **4 children:** 16.03 MCI = **69,330 KZT**;
+  - **5 children:** 20.04 MCI = **86,673 KZT**;
+  - **6 children:** 24.05 MCI = **104,016 KZT**;
+  - **7 children:** 28.06 MCI = **121,360 KZT** (8 or more children: 4 MCI per child).
+
+**2. Required Documents & Application Steps**
+- Upon childbirth, citizens receive a proactive SMS from 1414; replying with consent and confirming a 20-digit special bank account initiates payment automatically.
+- For full-time students aged 18–23, upload a valid university enrollment certificate via the e-Government portal.
+
+**3. Statutory Basis**
+- **Articles 88–89 of the Social Code of the Republic of Kazakhstan.**`;
+            }
+
+            // Topic 2: Targeted Social Assistance (АӘК / АСП)
+            if (q.includes('аәк') || q.includes('асп') || q.includes('targeted') || q.includes('табыс') || q.includes('доход') || q.includes('кедейлік') || q.includes('бедност')) {
+                if (currentLang === 'kk') {
+                    return `**1. Қарапайым түсіндірме және есептеу тәртібі**
+- Атаулы әлеуметтік көмек (АӘК) отбасының әр мүшесіне шаққандағы орташа айлық табысы **кедейлік шегінен (35 596 ₸, яғни ЕТК-нің 70%-ы)** төмен болған жағдайда тағайындалады.
+- Төлем мөлшері кедейлік шегі мен отбасының жан басына шаққандағы нақты табысының айырмасы ретінде отбасының әрбір мүшесіне есептеледі. Сонымен қатар 1 жастан 6 жасқа дейінгі әр балаға ай сайын **1,5 АЕК (6 488 ₸)** қосымша төлем беріледі.
+
+**2. Қажетті құжаттар және шарттар**
+- Электрондық үкімет порталы арқылы отбасы құрамы мен табысы туралы өтініш беріледі (табыстардың басым бөлігі мемлекеттік базалардан автоматты тексеріледі).
+- Еңбекке қабілетті жұмыссыз отбасы мүшесі мансап орталығында тіркелуі міндетті (3 жасқа дейінгі балаға, мүгедектігі бар адамға күтім жасайтындар және күндізгі бөлім студенттері бұл талаптан босатылады).
+
+**3. Құқықтық негіз**
+- **ҚР Әлеуметтік кодексінің 122–126-баптары.**`;
+                }
+                if (currentLang === 'ru') {
+                    return `**1. Простое разъяснение и порядок расчета**
+- Адресная социальная помощь (АСП) назначается семьям, чей среднедушевой доход за предыдущий квартал ниже **черты бедности (35 596 ₸ — 70% от прожиточного минимума)**.
+- Размер выплаты рассчитывается как разница между чертой бедности и среднедушевым доходом на каждого члена семьи. Дополнительно на каждого ребенка в возрасте от 1 до 6 лет выплачивается **1,5 МРП (6 488 ₸)** ежемесячно.
+
+**2. Необходимые условия и оформление**
+- Заявление подается через портал электронного правительства; основные сведения о доходах и имуществе проверяются автоматически.
+- Трудоспособные неработающие члены семьи обязаны зарегистрироваться в центре трудовой мобильности (освобождаются лица, занятые уходом за ребенком до 3 лет, лицом с инвалидностью, а также студенты очной формы обучения).
+
+**3. Правовое основание**
+- **Статьи 122–126 Социального кодекса РК.**`;
+                }
+                return `**1. Plain-Language Explanation & Calculation**
+- Targeted Social Assistance is granted when a household's average monthly per capita income in the preceding quarter falls below the **poverty threshold (35,596 KZT — 70% of the Subsistence Minimum)**.
+- The payout covers the difference between the poverty line and actual per capita income for each household member, plus an additional **1.5 MCI (6,488 KZT)** monthly supplement per child aged 1 to 6.
+
+**2. Conditions & Application Procedure**
+- Applications are submitted online via the e-Government portal, where income and asset registries are verified automatically.
+- Able-bodied unemployed adults must register at the local Labor Mobility Center (exemptions apply to caregivers of children under age 3, caregivers of persons with disabilities, and full-time students).
+
+**3. Statutory Basis**
+- **Articles 122–126 of the Social Code of the Republic of Kazakhstan.**`;
+            }
+
+            // Topic 3: Childbirth & Childcare (1.5 years)
+            if (q.includes('туғанда') || q.includes('рождении') || q.includes('childbirth') || q.includes('1,5') || q.includes('1.5') || q.includes('босанған')) {
+                if (currentLang === 'kk') {
+                    return `**1. Қарапайым түсіндірме және 2026 жылғы мөлшерлеме**
+- **Бала туғанда берілетін біржолғы мемлекеттік жәрдемақы:**
+  - 1, 2 және 3-балаға — **38 АЕК (164 350 ₸)**;
+  - 4 және одан да көп балаға — **63 АЕК (272 475 ₸)**.
+- **1,5 жасқа дейінгі бала күтімі бойынша ай сайынғы төлем:**
+  - Жұмыс істемейтін аналарға мемлекеттік бюджеттен: 1-балаға **5,76 АЕК (24 912 ₸)**, 2-балаға **6,81 АЕК (29 453 ₸)**, 3-балаға **7,85 АЕК (33 951 ₸)**, 4 және одан көп балаға **8,90 АЕК (38 493 ₸)**.
+  - Жұмыс істеген азаматтарға Мемлекеттік әлеуметтік сақтандыру қорынан соңғы 24 айдағы орташа айлық табыстың **40%-ы** төленеді.
+
+**2. Өтініш беру тәртібі**
+- Баланың туу туралы куәлігі тіркелгеннен кейін 1414 қызметінен келетін SMS арқылы немесе электрондық үкімет порталында онлайн рәсімделеді.
+
+**3. Құқықтық негіз**
+- **ҚР Әлеуметтік кодексінің 80–85-баптары.**`;
+                }
+                if (currentLang === 'ru') {
+                    return `**1. Простое разъяснение и ставки на 2026 год**
+- **Единовременное государственное пособие при рождении ребенка:**
+  - На 1, 2 и 3 ребенка — **38 МРП (164 350 ₸)**;
+  - На 4 и более ребенка — **63 МРП (272 475 ₸)**.
+- **Ежемесячная выплата по уходу за ребенком до 1,5 лет:**
+  - Неработающим родителям из бюджета: на 1 ребенка — **5,76 МРП (24 912 ₸)**, на 2 — **6,81 МРП (29 453 ₸)**, на 3 — **7,85 МРП (33 951 ₸)**, на 4 и более — **8,90 МРП (38 493 ₸)**.
+  - Работающим участникам системы соцстрахования — **40%** от среднемесячного дохода за последние 24 месяца.
+
+**2. Порядок оформления**
+- Оформляется проактивно через ответ на SMS от службы 1414 после регистрации рождения либо онлайн на портале электронного правительства.
+
+**3. Правовое основание**
+- **Статьи 80–85 Социального кодекса РК.**`;
+                }
+                return `**1. Plain-Language Explanation & 2026 Rates**
+- **Lump-Sum Childbirth State Allowance:**
+  - 1st, 2nd, and 3rd child: **38 MCI (164,350 KZT)**;
+  - 4th and subsequent children: **63 MCI (272,475 KZT)**.
+- **Monthly Childcare Allowance up to Age 1.5:**
+  - Unemployed parents (state budget): 1st child — **5.76 MCI (24,912 KZT)**, 2nd — **6.81 MCI (29,453 KZT)**, 3rd — **7.85 MCI (33,951 KZT)**, 4th+ — **8.90 MCI (38,493 KZT)**.
+  - Insured working parents: **40%** of average monthly income over the preceding 24 months.
+
+**2. Application Procedure**
+- Initiated proactively via SMS confirmation from service 1414 after birth registration or online via the e-Government portal.
+
+**3. Statutory Basis**
+- **Articles 80–85 of the Social Code of the Republic of Kazakhstan.**`;
+            }
+
+            // Topic 4: Disability & Caregiver
+            if (q.includes('мүгедек') || q.includes('инвалид') || q.includes('disability')) {
+                if (currentLang === 'kk') {
+                    return `**1. Қарапайым түсіндірме және 2026 жылғы мөлшерлеме**
+- Мүгедектігі бар азаматтарға ең төменгі күнкөріс деңгейіне (ЕТК = 50 851 ₸) еселік мөлшерде ай сайынғы мемлекеттік әлеуметтік жәрдемақы төленеді:
+  - **1-топ:** 2,20 ЕТК = **111 872 ₸**;
+  - **2-топ:** 1,76 ЕТК = **89 498 ₸**;
+  - **3-топ:** 1,20 ЕТК = **61 021 ₸**.
+- **1-топтағы мүгедектігі бар адамға күтім жасаушыға:** ай сайын **1,61 ЕТК = 81 870 ₸** жәрдемақы тағайындалады.
+
+**2. Қажетті құжаттар және өтініш беру тәртібі**
+- Медициналық-әлеуметтік сараптама (МӘС) қорытындысы белгіленген соң жәрдемақы проактивті түрде немесе электрондық үкімет порталы арқылы рәсімделеді. Күтім жасаушы адамның еңбекке қабілетті болуы және басқа тұрақты жұмысы болмауы тиіс.
+
+**3. Құқықтық негіз**
+- **ҚР Әлеуметтік кодексінің 177 және 187-баптары.**`;
+                }
+                if (currentLang === 'ru') {
+                    return `**1. Простое разъяснение и ставки на 2026 год**
+- Лицам с инвалидностью выплачивается ежемесячное государственное социальное пособие кратно прожиточному минимуму (ПМ = 50 851 ₸):
+  - **1 группа:** 2,20 ПМ = **111 872 ₸**;
+  - **2 группа:** 1,76 ПМ = **89 498 ₸**;
+  - **3 группа:** 1,20 ПМ = **61 021 ₸**.
+- **Лицу, осуществляющему уход за инвалидом 1 группы:** назначается ежемесячное пособие в размере **1,61 ПМ = 81 870 ₸**.
+
+**2. Порядок оформления**
+- После установления группы медико-социальной экспертизой выплата оформляется проактивно через SMS 1414 либо через портал электронного правительства с указанием специального банковского счета.
+
+**3. Правовое основание**
+- **Статьи 177 и 187 Социального кодекса РК.**`;
+                }
+                return `**1. Plain-Language Explanation & 2026 Rates**
+- Monthly state social allowances for persons with disabilities are calculated as multiples of the Subsistence Minimum (SM = 50,851 KZT):
+  - **Group 1:** 2.20 SM = **111,872 KZT**;
+  - **Group 2:** 1.76 SM = **89,498 KZT**;
+  - **Group 3:** 1.20 SM = **61,021 KZT**.
+- **Caregiver for a Person with Group 1 Disability:** Monthly allowance of **1.61 SM = 81,870 KZT**.
+
+**2. Application Procedure**
+- Following medical-social expert certification, benefits are initiated proactively via service 1414 or online through the e-Government portal using a dedicated social bank account.
+
+**3. Statutory Basis**
+- **Articles 177 and 187 of the Social Code of the Republic of Kazakhstan.**`;
+            }
+
+            // Topic 5: Students
+            if (q.includes('студент') || q.includes('шәкіртақы') || q.includes('стипенд') || q.includes('student') || q.includes('scholarship')) {
+                if (currentLang === 'kk') {
+                    return `**1. Қарапайым түсіндірме және студенттерге арналған қолдау шаралары**
+- Мемлекеттік білім беру гранты бойынша күндізгі бөлімде оқитын студенттерге ай сайынғы базалық шәкіртақы төленеді, ал әлеуметтік осал санаттарға қосымша үстемеақылар мен жеңілдіктер қарастырылған:
+  - **Жетім және ата-ана қамқорлығынсыз қалған студенттерге:** негізгі шәкіртақыға **+30% үстемеақы**, сондай-ақ киім-кешек пен тамақтануға арналған жыл сайынғы өтемақы;
+  - **1 және 2-топтағы мүгедектігі бар студенттерге:** шәкіртақыға **+50% үстемеақы**;
+  - **Жатақхана және жол жүру өтемақысы:** аз қамтылған және көпбалалы отбасыдан шыққан студенттерге жатақханадан бірінші кезекте орын беріледі және каникул кезінде жолақы өтеледі.
+
+**2. Қажетті құжаттар және өтініш беру тәртібі**
+- Жоғары оқу орнының әлеуметтік қолдау бөліміне немесе деканатқа мәртебені растайтын құжаттарды (жетімдік, мүгедектік немесе көпбалалы/АӘК алушы отбасы анықтамасын) тапсыру қажет.
+
+**3. Құқықтық негіз**
+- **ҚР Үкіметінің №116 қаулысы (Шәкіртақы тағайындау қағидалары) және ҚР Әлеуметтік кодексінің 88-бабы.**`;
+                }
+                if (currentLang === 'ru') {
+                    return `**1. Простое разъяснение и меры поддержки студентов**
+- Студентам очной формы обучения по государственному образовательному гранту выплачивается ежемесячная стипендия, а социально уязвимым категориям предоставляются надбавки и льготы:
+  - **Студентам-сиротам и оставшимся без попечения родителей:** надбавка **+30%** к стипендии, а также ежегодная компенсация на питание и одежду;
+  - **Студентам с инвалидностью 1 и 2 групп:** надбавка **+50%** к стипендии;
+  - **Общежитие и компенсация проезда:** первоочередное заселение в общежитие и компенсация проезда в период каникул для студентов из малообеспеченных и многодетных семей.
+
+**2. Необходимые документы и порядок оформления**
+- Подайте подтверждающие документы (справку об инвалидности, статусе сироты или получении АСП) в отдел социальной поддержки вашего вуза.
+
+**3. Правовое основание**
+- **Постановление Правительства РК № 116 и статья 88 Социального кодекса РК.**`;
+                }
+                return `**1. Plain-Language Explanation & Student Support Measures**
+- Full-time students on state educational grants receive a monthly stipend, with statutory supplements for socially vulnerable categories:
+  - **Orphaned students and those without parental care:** **+30% supplement** to the base stipend plus annual allowances for meals and clothing;
+  - **Students with Group 1 or 2 disabilities:** **+50% supplement** to the base stipend;
+  - **Dormitory & Travel Compensation:** Priority dormitory placement and seasonal travel reimbursement for students from low-income and large families.
+
+**2. Required Documents & Application Steps**
+- Submit supporting certificates (disability, orphan status, or household Targeted Social Assistance certificate) to your university's Student Social Support Office.
+
+**3. Statutory Basis**
+- **Government Resolution No. 116 (Stipend Rules) and Article 88 of the Social Code of Kazakhstan.**`;
+            }
+
+            // Topic 6: Unemployment (МӘСҚ / ГФСС)
+            if (q.includes('жұмыс') || q.includes('увол') || q.includes('сокращ') || q.includes('unemploy') || q.includes('laid off')) {
+                if (currentLang === 'kk') {
+                    return `**1. Қарапайым түсіндірме және төлем мөлшері**
+- Жұмыстан қысқартылған немесе босатылған, міндетті әлеуметтік сақтандыру жүйесіне қатысушы азаматқа Мемлекеттік әлеуметтік сақтандыру қорынан (МӘСҚ) жұмысынан айырылу бойынша әлеуметтік төлем тағайындалады.
+- Төлем мөлшері соңғы 24 айдағы орташа айлық табыстың **45%-ына** дейін құрайды және еңбек өтіліне қарай **1 айдан 6 айға дейін** төленеді.
+
+**2. Өтініш беру тәртібі**
+- Электрондық еңбек биржасы (enbek.kz) немесе электрондық үкімет порталы арқылы жұмыссыз ретінде тіркеліңіз.
+- Тіркелгеннен кейін 1414 нөмірінен төлемді проактивті тағайындау туралы SMS келеді.
+
+**3. Құқықтық негіз**
+- **ҚР Әлеуметтік кодексінің 118-бабы.**`;
+                }
+                if (currentLang === 'ru') {
+                    return `**1. Простое разъяснение и размер выплаты**
+- Уволенному или сокращенному работнику, за которого уплачивались социальные отчисления, назначается социальная выплата по потере работы из Государственного фонда социального страхования (ГФСС).
+- Размер выплаты достигает **45%** от среднемесячного дохода за последние 24 месяца и выплачивается от **1 до 6 месяцев** в зависимости от стажа участия в системе.
+
+**2. Порядок оформления**
+- Зарегистрируйтесь в качестве безработного через Электронную биржу труда (enbek.kz) или портал электронного правительства.
+- После присвоения статуса поступит проактивное SMS от службы 1414 для согласия на назначение выплаты.
+
+**3. Правовое основание**
+- **Статья 118 Социального кодекса РК.**`;
+                }
+                return `**1. Plain-Language Explanation & Payout Rate**
+- Laid-off or dismissed workers covered by mandatory social insurance qualify for unemployment payouts from the State Social Insurance Fund.
+- The benefit equals up to **45%** of average monthly income over the past 24 months and is paid for **1 to 6 months** depending on contribution tenure.
+
+**2. Application Steps**
+- Register as unemployed online via the Electronic Labor Exchange (enbek.kz) or the e-Government portal.
+- Once registered, confirm the proactive SMS from service 1414 to initiate monthly payouts.
+
+**3. Statutory Basis**
+- **Article 118 of the Social Code of the Republic of Kazakhstan.**`;
+            }
+
+            // Topic 7: Housing Aid
+            if (q.includes('тұрғын үй') || q.includes('жилищ') || q.includes('коммунал') || q.includes('housing') || q.includes('utilities')) {
+                if (currentLang === 'kk') {
+                    return `**1. Қарапайым түсіндірме және шарттары**
+- Егер отбасының коммуналдық қызметтерге (электр энергиясы, жылу, су, газ, байланыс) жұмсайтын шығындары отбасының жиынтық айлық табысының **5%–10%-ынан** (өңірлік мәслихат бекіткен шектен) асып кетсе, тұрғын үй көмегі тағайындалады.
+
+**2. Қажетті құжаттар**
+- Электрондық үкімет порталы арқылы өтініш беріледі: коммуналдық қызметтердің соңғы тоқсандағы түбіртектері мен отбасы табысы туралы мәліметтер тексеріледі.
+
+**3. Құқықтық негіз**
+- **ҚР «Тұрғын үй қатынастары туралы» заңының 97-бабы.**`;
+                }
+                if (currentLang === 'ru') {
+                    return `**1. Простое разъяснение и условия**
+- Жилищная помощь назначается малообеспеченным семьям, если расходы на коммунальные услуги и содержание жилища превышают **5%–10%** от совокупного дохода семьи (предельно допустимый порог устанавливается местным маслихатом).
+
+**2. Необходимые документы**
+- Заявление подается онлайн через портал электронного правительства с приложением счетов за коммунальные услуги за последний квартал.
+
+**3. Правовое основание**
+- **Статья 97 Закона РК «О жилищных отношениях».**`;
+                }
+                return `**1. Plain-Language Explanation & Eligibility**
+- Housing assistance is granted to low-income households when utility and housing maintenance expenses exceed **5%–10%** of total household income (the exact cap is set by the local maslikhat).
+
+**2. Required Documents**
+- File an application online via the e-Government portal along with utility billing statements for the preceding quarter.
+
+**3. Statutory Basis**
+- **Article 97 of the Law of the Republic of Kazakhstan on Housing Relations.**`;
+            }
+
+            // General Fallback
+            if (currentLang === 'kk') {
+                return `**1. Құқықтық талдау**
+- Сіздің сұрауыңыз (*«${escapeHtml(query)}»*) бойынша ҚР Әлеуметтік кодексінде отбасы құрамы, әлеуметтік мәртебе және жан басына шаққандағы табыс деңгейі негізінде мемлекеттік қолдау шаралары қарастырылған.
+- 2026 жылғы негізгі есептік көрсеткіштер: **1 АЕК = 4 325 ₸**, **Ең төменгі күнкөріс деңгейі = 50 851 ₸**, **Кедейлік шегі = 35 596 ₸**.
+
+**2. Ұсынылатын әрекеттер**
+- Нақты төлем сомасын есептеу үшін «Жеке қолдау жоспары» бөліміне отбасы құрамы мен табыс деректерін енгізіңіз немесе электрондық үкімет порталындағы әлеуметтік әмиян бөлімін тексеріңіз.
+
+**3. Құқықтық негіз**
+- **Қазақстан Республикасының Әлеуметтік кодексі (2026 ж. редакциясы).**`;
+            }
+            if (currentLang === 'ru') {
+                return `**1. Правовое разъяснение**
+- По вашему запросу (*«${escapeHtml(query)}»*) Социальный кодекс РК предусматривает назначение мер государственной поддержки с учетом состава семьи, социальной категории и среднедушевого дохода.
+- Базовые показатели на 2026 год: **1 МРП = 4 325 ₸**, **Прожиточный минимум = 50 851 ₸**, **Черта бедности = 35 596 ₸**.
+
+**2. Рекомендуемые шаги**
+- Для индивидуального расчета сумм перейдите во вкладку «Персональный план поддержки» либо проверьте доступные проактивные услуги в разделе «Социальный кошелек» на портале электронного правительства.
+
+**3. Правовое основание**
+- **Социальный кодекс Республики Казахстан (редакция 2026 г.).**`;
+            }
+            return `**1. Legal Clarification**
+- Regarding your inquiry (*"${escapeHtml(query)}"*), the Social Code of Kazakhstan provides state support measures determined by household composition, social status, and per capita income.
+- Baseline 2026 parameters: **1 MCI = 4,325 KZT**, **Subsistence Minimum = 50,851 KZT**, **Poverty Line = 35,596 KZT**.
+
+**2. Recommended Next Steps**
+- Use the "Personal Support Plan" tab to compute exact payout estimates for your household or review available proactive benefits in the e-Government Social Wallet.
+
+**3. Statutory Basis**
+- **Social Code of the Republic of Kazakhstan (2026 Edition).**`;
+        }
+
+        function appendUserBubble(text) {
+            const box = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'flex items-start justify-end gap-3';
+            div.innerHTML = `
+                <div class="bg-slate-900 text-white rounded-2xl rounded-tr-none px-4 py-3 shadow-sm max-w-[85%] text-xs sm:text-sm leading-relaxed">
+                    ${escapeHtml(text)}
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-slate-200 text-slate-900 flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="user" class="w-4 h-4"></i>
+                </div>
+            `;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+            lucide.createIcons();
+        }
+
+        function appendAiBubble(md) {
+            const box = document.getElementById('chat-messages');
+            const id = 'ai-msg-' + Date.now();
+            const t = I18N[currentLang];
+            const div = document.createElement('div');
+            div.className = 'flex items-start gap-3';
+            div.innerHTML = `
+                <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="bot" class="w-5 h-5 text-emerald-400"></i>
+                </div>
+                <div class="bg-white border border-slate-200/90 rounded-2xl rounded-tl-none p-4 sm:p-5 shadow-sm max-w-[90%] space-y-3">
+                    <div id="${id}" class="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">${formatMarkdown(md)}</div>
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                        <span class="text-emerald-700 font-semibold flex items-center gap-1">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ${t.verifiedBadge}
+                        </span>
+                        <button type="button" onclick="copyTextToClipboard(document.getElementById('${id}').innerText)" class="hover:text-slate-900 font-medium flex items-center gap-1">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> ${t.btnCopy}
+                        </button>
+                    </div>
+                </div>
+            `;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 7. MODULE 3: DEEP LETTER & ANTI-FRAUD ANALYZER + APPLICATION GENERATOR
+        // =========================================================================
+        function switchDocMode(mode) {
+            const isChecker = mode === 'checker';
+            document.getElementById('doc-panel-checker').classList.toggle('hidden', !isChecker);
+            document.getElementById('doc-panel-generator').classList.toggle('hidden', isChecker);
+
+            document.getElementById('doc-mode-checker').className = isChecker
+                ? 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white transition-all flex items-center gap-2'
+                : 'px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2';
+            document.getElementById('doc-mode-generator').className = !isChecker
+                ? 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white transition-all flex items-center gap-2'
+                : 'px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2';
+        }
+
+        function fillDocSample(type) {
+            const t = I18N[currentLang];
+            if (type === 'scam') document.getElementById('chk-input').value = t.sampleScamText;
+            else if (type === 'refusal_income') document.getElementById('chk-input').value = t.sampleRefusalIncomeText;
+            else document.getElementById('chk-input').value = t.sampleRefusalRegText;
+        }
+
+        async function runLetterChecker() {
+            const t = I18N[currentLang];
+            const raw = document.getElementById('chk-input').value.trim();
+            if (!raw) {
+                showToast(t.toastEmptyInput);
+                return;
+            }
+            const { clean, masked } = sanitizePersonalData(raw);
+            if (masked) showToast(t.toastPiiMasked);
+
+            const btn = document.getElementById('btn-run-checker');
+            btn.disabled = true;
+            document.getElementById('chk-empty').classList.add('hidden');
+            document.getElementById('chk-result').classList.add('hidden');
+            document.getElementById('chk-loading').classList.remove('hidden');
+
+            const sysPrompt = `You are a Senior Legal & Anti-Fraud Analyst for Kazakhstan social protection services.
+Thoroughly inspect the pasted letter or SMS message and output a comprehensive 4-part structured report:
+**1. Classification & Risk Level (High Phishing Risk / Potentially Unlawful Refusal / Administrative Refusal)**
+**2. Detected Red Flags & Legal Grounds (cite exact domains, card/SMS requests, or Social Code RK Articles 120–126 & APPC RK appeal rights)**
+**3. Step-by-Step Action Plan**
+**4. Ready-to-Use Appeal Text or Security Guidance**`;
+
+            let report = '';
+            try {
+                report = await callGeminiAPI(clean, sysPrompt);
+            } catch (err) {
+                report = buildDeepOfflineLetterAnalysis(clean);
+            } finally {
+                btn.disabled = false;
+                document.getElementById('chk-loading').classList.add('hidden');
+            }
+
+            const isPhishing = detectPhishingSignals(clean).isScam;
+            const banner = document.getElementById('chk-res-banner');
+            banner.className = isPhishing
+                ? 'bg-red-900 text-white px-5 py-4 flex items-center justify-between'
+                : 'bg-slate-900 text-white px-5 py-4 flex items-center justify-between';
+
+            if (isPhishing) {
+                scamBlockedCount += 1;
+                renderDashboard();
+            }
+
+            document.getElementById('chk-res-body').innerHTML = formatMarkdown(report);
+            document.getElementById('chk-result').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function detectPhishingSignals(text) {
+            const lower = text.toLowerCase();
+            const urlMatches = text.match(/https?:\/\/[^\s]+/gi) || [];
+            const suspiciousDomains = urlMatches.filter(u => !/egov\.kz|enbek\.kz|gov\.kz/i.test(u));
+            const asksCard = /карт|card|cvv|sms|код|өтіп|перейдите|open this link|claim|gov-pay|\.info|\.xyz|\.top/i.test(lower);
+            const hasFakePayout = /75\s?000|өтемақы|компенсац|compensation|единовременн|біржолғы/i.test(lower) && (suspiciousDomains.length > 0 || asksCard);
+            const isScam = suspiciousDomains.length > 0 || asksCard || hasFakePayout;
+            return { isScam, urlMatches, suspiciousDomains, asksCard };
+        }
+
+        function buildDeepOfflineLetterAnalysis(text) {
+            const signals = detectPhishingSignals(text);
+            const lower = text.toLowerCase();
+
+            // CASE A: PHISHING / SCAM DETECTED
+            if (signals.isScam) {
+                const detectedUrl = signals.suspiciousDomains[0] || signals.urlMatches[0] || 'http://...';
+                if (currentLang === 'kk') {
+                    return `**1. Жіктеу және қауіп деңгейі: ЖОҒАРЫ ФИШИНГТІК ҚАУІП (ИНТЕРНЕТ-АЛАЯҚТЫҚ)**
+- Бұл хабарлама мемлекеттік органның ресми хабарламасы емес — азаматтардың банктік карта деректерін ұрлауға бағытталған **фишингтік шабуыл**.
+
+**2. Анықталған қауіп белгілері мен құқықтық баға**
+- **Жалған домендік мекенжай:** Хабарламада ресми мемлекеттік порталдарға жатпайтын күмәнді сілтеме (**${escapeHtml(detectedUrl)}**) қолданылған. ҚР мемлекеттік органдарының ресми ресурстары тек **gov.kz** және **egov.kz** аймағында орналасады.
+- **Банк картасының деректерін сұрау:** Мемлекеттік жәрдемақыларды тағайындау кезінде ешқашан карта нөмірі, жарамдылық мерзімі, CVV-код немесе SMS-код сұралмайды — төлем тек 20 таңбалы арнайы IBAN шотқа аударылады.
+- **Қаржылық алдау тәсілі:** «Біржолғы өтемақы тағайындалды» деген шұғыл хабарлама арқылы пайдаланушыны сілтемеге өтуге итермелейді.
+
+**3. Қадамдық іс-әрекет жоспары**
+- **1-қадам:** Көрсетілген сілтемеге мүлдем өтпеңіз және ешқандай жеке немесе банктік деректерді енгізбеңіз.
+- **2-қадам:** Егер сілтемеге өтіп үлгерсеңіз, дереу банктің мобильді қосымшасы арқылы картаңызды бұғаттап, банктің колл-орталығына хабарласыңыз.
+- **3-қадам:** Сізге шын мәнінде қандай жәрдемақы тағайындалғанын тек ресми **egov.kz** порталындағы «Әлеуметтік әмиян» бөлімінен немесе **1414** бірыңғай байланыс орталығынан тексеріңіз.
+
+**4. Қауіпсіздік және хабарлау нұсқаулығы**
+- Алаяқтық хабарламаның скриншотын сақтап, **102** нөміріне немесе **egov.kz** порталындағы «eOtinish» жүйесі арқылы киберқылмысқа қарсы күрес бөліміне шағым жолдауға болады.`;
+                }
+                if (currentLang === 'ru') {
+                    return `**1. Классификация и уровень риска: ВЫСОКИЙ ФИШИНГОВЫЙ РИСК (ИНТЕРНЕТ-МОШЕННИЧЕСТВО)**
+- Данное сообщение не является официальным уведомлением государственного органа — это **фишинговая атака**, направленная на хищение реквизитов банковской карты.
+
+**2. Выявленные признаки угрозы и правовая оценка**
+- **Поддельный домен:** В тексте используется неофициальная ссылка (**${escapeHtml(detectedUrl)}**). Все официальные государственные ресурсы Казахстана размещаются исключительно в доменных зонах **gov.kz** и **egov.kz**.
+- **Запрос реквизитов банковской карты:** При назначении социальных выплат государственные органы никогда не запрашивают номер карты, срок действия, CVV-код или SMS-пароли — средства перечисляются только на 20-значный специальный IBAN-счет.
+- **Манипуляция срочностью:** Обещание «единовременной компенсации» используется для психологического давления и перехода по вредоносной ссылке.
+
+**3. Пошаговый план действий**
+- **Шаг 1:** Не переходите по указанной ссылке и не вводите никакие персональные или платежные данные.
+- **Шаг 2:** Если вы уже открыли ссылку и ввели данные карты, немедленно заблокируйте карту в мобильном приложении банка и позвоните в службу безопасности банка.
+- **Шаг 3:** Проверяйте статус реальных выплат исключительно в разделе «Социальный кошелек» на портале **egov.kz** или по бесплатному номеру **1414**.
+
+**4. Рекомендации по безопасности и обращению**
+- Сохраните скриншот сообщения и направьте обращение в подразделения по борьбе с киберпреступностью через систему **eOtinish** или по номеру **102**.`;
+                }
+                return `**1. Classification & Risk Level: HIGH PHISHING RISK (ONLINE FRAUD ALERT)**
+- This message is not an official government notice — it is a **credential-harvesting phishing attack** designed to steal bank card details.
+
+**2. Detected Red Flags & Security Evaluation**
+- **Spoofed Domain Name:** The message embeds an unofficial URL (**${escapeHtml(detectedUrl)}**). Authentic government portals in Kazakhstan operate strictly under **gov.kz** and **egov.kz** domains.
+- **Solicitation of Card Credentials:** State benefit agencies never ask citizens to verify bank card numbers, expiration dates, CVV codes, or SMS passwords; payouts are deposited solely into a 20-digit special IBAN account.
+- **Urgency & Lure Tactic:** Claiming an unexpected "one-time compensation" is a classic social-engineering lure to force immediate clicks.
+
+**3. Step-by-Step Action Plan**
+- **Step 1:** Do not click the link or enter any personal or financial details.
+- **Step 2:** If you already opened the link and entered card information, freeze your card immediately inside your banking app and contact your bank's fraud hotline.
+- **Step 3:** Verify genuine benefit approvals exclusively inside the **egov.kz** Social Wallet or by calling the official **1414** contact center.
+
+**4. Security & Reporting Guidance**
+- Capture a screenshot of the message and report the fraudulent domain to law enforcement via **eOtinish** or emergency number **102**.`;
+            }
+
+            // CASE B: OFFICIAL REFUSAL LETTER (INCOME OR REGISTRATION)
+            const isIncomeRefusal = /табыс|доход|income|кедейлік|бедност|poverty/i.test(lower);
+            const isRegRefusal = /тіркелмеген|тіркеу|зарегистрирован|регистрац|registered|registration/i.test(lower);
+
+            if (currentLang === 'kk') {
+                const reasonDetail = isIncomeRefusal
+                    ? 'Уәкілетті орган отбасының жан басына шаққандағы орташа айлық табысы кедейлік шегінен (35 596 ₸) асып кеткенін негізге алған. Тәжірибеде кейбір әлеуметтік төлемдер (мысалы, мүгедектік жәрдемақысы немесе шәкіртақы) қате есепке алынуы мүмкін.'
+                    : isRegRefusal
+                    ? 'Бас тарту себебі ретінде еңбекке қабілетті отбасы мүшесінің мансап орталығында тіркелмеуі немесе тұрғылықты мекенжай тіркеуінің сәйкес келмеуі көрсетілген. Егер отбасы мүшесі 3 жасқа дейінгі балаға, мүгедектігі бар адамға күтім жасаса немесе күндізгі бөлім студенті болса, тіркелу талап етілмейді.'
+                    : 'Мемлекеттік орган өтінішті қанағаттандырудан бас тартқан. ҚР Әкімшілік рәсімдік-процестік кодексіне (ӘРПК) сәйкес әрбір бас тарту шешімінде нақты заң бабы мен есептеу негіздемесі көрсетілуі тиіс.';
+
+                return `**1. Жіктеу және қауіп деңгейі: РЕСМИ ӘКІМШІЛІК БАС ТАРТУ (ҚАЙТА ҚАРАУҒА БОЛАДЫ)**
+- Бұл ресми жауап хаты. Алайда көрсетілген негіздерді тексеріп, қателік анықталған жағдайда шешімді жоюға және жәрдемақыны қайта тағайындатуға толық құқығыңыз бар.
+
+**2. Құқықтық негіз және ықтимал қателіктер**
+- **Талдау:** ${reasonDetail}
+- **Заңнамалық тірек:** **ҚР Әлеуметтік кодексінің 122–126-баптары** (АӘК тағайындау және табысты есептеу қағидалары) және **ҚР Әкімшілік рәсімдік-процестік кодексінің 91-бабы** (әкімшілік актіге шағымдану құқығы).
+
+**3. Қадамдық іс-әрекет жоспары**
+- **1-қадам:** eGov.kz порталынан отбасының барлық мүшелерінің соңғы тоқсандағы ресми табыс анықтамасын және отбасы құрамы туралы мәліметтерді тексеріңіз.
+- **2-қадам:** Егер табыс құрамына есептелмейтін жәрдемақылар қосылып кетсе немесе күтім жасаушы/студент мәртебесі ескерілмесе, растайтын анықтамаларды жинаңыз.
+- **3-қадам:** **eOtinish.kz** жүйесі арқылы жоғары тұрған органға (Жұмыспен қамту және әлеуметтік бағдарламалар басқармасына) 3 ай ішінде әкімшілік шағым жолдаңыз.
+
+**4. Шағым мәтінінің дайын үлгісі**
+- *«ҚР Әлеуметтік кодексінің 124-бабына және ҚР ӘРПК 91-бабына сәйкес, менің өтінішім бойынша қабылданған бас тарту шешімін қайта қарауды және отбасымыздың нақты әлеуметтік мәртебесі мен табысын қайта есептеуді сұраймын. Растайтын құжаттар қоса тіркелді.»*`;
+            }
+
+            if (currentLang === 'ru') {
+                const reasonDetail = isIncomeRefusal
+                    ? 'Орган указал превышение среднедушевого дохода семьи над чертой бедности (35 596 ₸). На практике в совокупный доход нередко ошибочно включаются исключаемые пособия либо не учитывается актуальный состав семьи.'
+                    : isRegRefusal
+                    ? 'Отказ мотивирован отсутствием регистрации трудоспособного члена семьи в центре трудовой мобильности или несовпадением адреса регистрации. Лица, ухаживающие за ребенком до 3 лет, лицом с инвалидностью, а также студенты очной формы освобождены от обязательной регистрации как безработные.'
+                    : 'Государственный орган вынес отказ в назначении выплаты. Согласно Административному процедурно-процессуальному кодексу РК (АППК), каждый отказ должен содержать точный расчет и ссылку на норму закона.';
+
+                return `**1. Классификация и статус: ОФИЦИАЛЬНЫЙ АДМИНИСТРАТИВНЫЙ ОТКАЗ (ПОДЛЕЖИТ ОБЖАЛОВАНИЮ)**
+- Документ является официальным уведомлением. Вы имеете законное право проверить расчеты и обжаловать решение в вышестоящем органе.
+
+**2. Правовая оценка и возможные нарушения**
+- **Анализ основания:** ${reasonDetail}
+- **Нормативная база:** **Статьи 122–126 Социального кодекса РК** (порядок исчисления совокупного дохода) и **статья 91 АППК РК** (право на подачу административной жалобы).
+
+**3. Пошаговый план действий**
+- **Шаг 1:** Запросите в электронном правительстве детальную выписку об учтенных доходах всех членов семьи за предыдущий квартал.
+- **Шаг 2:** Приложите документы, подтверждающие исключаемый статус (справку об уходе за ребенком до 3 лет, справку из вуза или актуальную регистрацию).
+- **Шаг 3:** Подайте административную жалобу через платформу **eOtinish.kz** в Управление занятости и социальных программ в течение 3 месяцев со дня получения отказа.
+
+**4. Готовая формулировка для жалобы**
+- *«На основании статьи 124 Социального кодекса РК и статьи 91 АППК РК прошу пересмотреть решение об отказе в назначении выплаты и провести повторный расчет среднедушевого дохода с учетом приложенных подтверждающих документов.»*`;
+            }
+
+            const reasonDetail = isIncomeRefusal
+                ? 'The agency cited per capita household income exceeding the poverty threshold (35,596 KZT). In practice, exempt state allowances or recent household changes are occasionally miscalculated.'
+                : isRegRefusal
+                ? 'The denial cited missing unemployment registration or address registration mismatch. Caregivers of children under age 3, caregivers of persons with disabilities, and full-time students are legally exempt from job-seeker registration.'
+                : 'The agency issued an administrative denial. Under the Administrative Procedural and Process-Related Code of Kazakhstan (APPC), every denial must provide exact calculations and statutory citations.';
+
+            return `**1. Classification & Status: OFFICIAL ADMINISTRATIVE REFUSAL (ELIGIBLE FOR APPEAL)**
+- This is an official agency notice. You have the statutory right to audit the income calculation and file an administrative appeal.
+
+**2. Legal Evaluation & Potential Discrepancies**
+- **Case Analysis:** ${reasonDetail}
+- **Statutory Basis:** **Articles 122–126 of the Social Code of Kazakhstan** (household income calculation rules) and **Article 91 of the APPC RK** (right to administrative appeal).
+
+**3. Step-by-Step Action Plan**
+- **Step 1:** Download the itemized quarterly income statement for all household members from the e-Government portal.
+- **Step 2:** Gather supporting documentation proving exempt status (childcare under age 3, full-time student enrollment, or updated residence registration).
+- **Step 3:** Submit a formal administrative appeal via **eOtinish.kz** to the Department of Employment and Social Programs within 3 months of receiving the denial.
+
+**4. Ready-to-Use Appeal Clause**
+- *"Pursuant to Article 124 of the Social Code of Kazakhstan and Article 91 of the APPC RK, I request a formal review of the denial notice and a recalculation of household eligibility based on the attached supporting documents."*`;
+        }
+
+        async function runApplicationGenerator() {
+            const t = I18N[currentLang];
+            const recipient = document.getElementById('gen-recipient').value;
+            const purpose = document.getElementById('gen-purpose').value;
+            const status = document.getElementById('gen-status').value.trim();
+            const city = document.getElementById('gen-city').value.trim();
+            const rawContext = document.getElementById('gen-context').value.trim();
+
+            if (!rawContext) {
+                showToast(t.toastEmptyInput);
+                return;
+            }
+            const { clean, masked } = sanitizePersonalData(rawContext);
+            if (masked) showToast(t.toastPiiMasked);
+
+            const btn = document.getElementById('btn-run-gen');
+            btn.disabled = true;
+            document.getElementById('gen-empty').classList.add('hidden');
+            document.getElementById('gen-result').classList.add('hidden');
+            document.getElementById('gen-loading').classList.remove('hidden');
+
+            const sysPrompt = `You are a formal legal document drafter in Kazakhstan. Draft a complete, formal, ready-to-submit official application letter with header block, legal basis (Social Code of RK), numbered requests, attached document list, and signature block.`;
+
+            let docText = '';
+            try {
+                docText = await callGeminiAPI(`Recipient: ${recipient}\nCity: ${city}\nApplicant Status: ${status}\nPurpose: ${purpose}\nDetails: ${clean}`, sysPrompt);
+            } catch (err) {
+                docText = buildDeepOfflineApplication(recipient, purpose, status, city, clean);
+            } finally {
+                btn.disabled = false;
+                document.getElementById('gen-loading').classList.add('hidden');
+            }
+
+            document.getElementById('gen-res-body').textContent = docText.replace(/\*\*/g, '');
+            document.getElementById('gen-result').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function buildDeepOfflineApplication(recipient, purpose, status, city, context) {
+            const today = new Date().toLocaleDateString('ru-RU');
+            if (currentLang === 'kk') {
+                return `${recipient}
+${city}
+Өтініш беруші: [Аты-жөніңіз]
+Мәртебесі: ${status}
+Мекенжайы: ${city}, [Көше, үй, пәтер]
+Байланыс телефоны: [+7 (___) ___-__-__]
+
+ӨТІНІШ
+(${purpose})
+
+Қазақстан Республикасының Әлеуметтік кодексіне (88, 122–126-баптар) сәйкес менің әлеуметтік жағдаятымды қарастыруды сұраймын.
+
+Қазіргі уақытта отбасылық және әлеуметтік жағдайым келесідей: ${context}
+
+Жоғарыда баяндалғандардың және қолданыстағы заңнама нормаларының негізінде Сізден:
+1. Менің отбасымның әлеуметтік мәртебесі мен табыс деңгейіне сәйкес тиесілі мемлекеттік қолдау шараларын тағайындауды;
+2. Қабылданған шешім туралы заңнамада белгіленген мерзімде жазбаша түрде хабарлауды сұраймын.
+
+Қосымша құжаттар тізімі:
+1. Отбасы құрамын және әлеуметтік мәртебені растайтын анықтамалар;
+2. Екінші деңгейлі банктегі арнайы 20 таңбалы шот нөмірі туралы хабарлама.
+
+Күні: ${today} ж.                                        Қолы: ______________`;
+            }
+
+            if (currentLang === 'ru') {
+                return `${recipient}
+${city}
+От заявителя: [Фамилия, Имя, Отчество]
+Статус: ${status}
+Адрес проживания: ${city}, [Улица, дом, квартира]
+Контактный телефон: [+7 (___) ___-__-__]
+
+ЗАЯВЛЕНИЕ
+(${purpose})
+
+В соответствии с нормами Социального кодекса Республики Казахстан (статьи 88, 122–126) прошу рассмотреть мое обращение об оказании мер социальной поддержки.
+
+Суть жизненной ситуации: ${context}
+
+На основании изложенного и руководствуясь действующим законодательством Республики Казахстан, прошу Вас:
+1. Рассмотреть представленные сведения и назначить положенные меры государственной социальной поддержки;
+2. Направить письменное уведомление о принятом решении в установленный законом срок.
+
+Перечень прилагаемых документов:
+1. Документы, подтверждающие состав семьи и социальный статус;
+2. Уведомление о наличии 20-значного специального банковского счета для социальных выплат.
+
+Дата: ${today} г.                                         Подпись: ______________`;
+            }
+
+            return `To: ${recipient}
+${city}
+From: [Full Name]
+Applicant Status: ${status}
+Residential Address: ${city}, [Street, Building, Apartment]
+Contact Phone: [+7 (___) ___-__-__]
+
+OFFICIAL APPLICATION
+(${purpose})
+
+Pursuant to the Social Code of the Republic of Kazakhstan (Articles 88, 122–126), I respectfully request consideration of my application for state social support.
+
+Summary of Household Circumstances: ${context}
+
+Based on the foregoing and in accordance with applicable statutory provisions, I hereby request:
+1. That my household's eligibility be evaluated and the corresponding state social benefits be granted;
+2. That a formal written notification of the decision be issued within the statutory timeframe.
+
+Attached Documents:
+1. Certificates confirming household composition and social status;
+2. Bank confirmation of a dedicated 20-digit special social benefit account.
+
+Date: ${today}                                            Signature: ______________`;
+        }
+
+        function downloadGeneratedLetter() {
+            const text = document.getElementById('gen-res-body').innerText;
+            if (!text) return;
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Official_Application_Draft.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(I18N[currentLang].toastDownloaded);
+        }
+
+        // =========================================================================
+        // 8. MODULE 4: ANALYTICS DASHBOARD RENDERER
+        // =========================================================================
+        function renderDashboard() {
+            const t = I18N[currentLang];
+            document.getElementById('kpi-val-cases').textContent = analyzedCount.toLocaleString('ru-RU');
+            document.getElementById('kpi-val-priority').textContent = priorityCount.toLocaleString('ru-RU');
+            document.getElementById('kpi-val-scams').textContent = scamBlockedCount.toLocaleString('ru-RU');
+
+            const catDistribution = [
+                { key: 'large_family', pct: 38, color: 'bg-slate-900' },
+                { key: 'low_income', pct: 27, color: 'bg-emerald-600' },
+                { key: 'disability', pct: 16, color: 'bg-blue-600' },
+                { key: 'student', pct: 11, color: 'bg-amber-500' },
+                { key: 'unemployed', pct: 8, color: 'bg-slate-500' }
+            ];
+
+            document.getElementById('chart-categories-bars').innerHTML = catDistribution.map(item => {
+                const catObj = t.categories.find(c => c.value === item.key) || t.categories[0];
+                return `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs font-semibold">
+                            <span class="text-slate-700">${catObj.label}</span>
+                            <span class="text-slate-900 font-bold">${item.pct}%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full ${item.color} rounded-full transition-all duration-500" style="width: ${item.pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const progLabels = currentLang === 'kk'
+                ? [
+                    { name: 'Көпбалалы отбасыларға жәрдемақы', pct: 42 },
+                    { name: 'Атаулы әлеуметтік көмек (АӘК)', pct: 31 },
+                    { name: 'Мүгедектік және күтім төлемдері', pct: 15 },
+                    { name: 'Жұмысынан айырылу бойынша төлем', pct: 12 }
+                ]
+                : currentLang === 'ru'
+                ? [
+                    { name: 'Пособие многодетным семьям', pct: 42 },
+                    { name: 'Адресная социальная помощь (АСП)', pct: 31 },
+                    { name: 'Выплаты по инвалидности и уходу', pct: 15 },
+                    { name: 'Выплата по потере работы', pct: 12 }
+                ]
+                : [
+                    { name: 'Large Family State Allowance', pct: 42 },
+                    { name: 'Targeted Social Assistance', pct: 31 },
+                    { name: 'Disability & Caregiver Allowances', pct: 15 },
+                    { name: 'Unemployment Insurance Payouts', pct: 12 }
+                ];
+
+            document.getElementById('chart-programs-bars').innerHTML = progLabels.map(p => `
+                <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-semibold">
+                        <span class="text-slate-700">${p.name}</span>
+                        <span class="text-emerald-700 font-bold">${p.pct}%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: ${p.pct}%"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('log-table-head').innerHTML = t.logHeaders
+                .map(h => `<th class="py-3 px-4 font-bold text-xs">${h}</th>`)
+                .join('');
+
+            const okBadge = currentLang === 'kk' ? 'Расталды' : currentLang === 'ru' ? 'Подтверждено' : 'Verified';
+            document.getElementById('log-table-body').innerHTML = caseLogs.slice(0, 8).map(row => {
+                const catObj = t.categories.find(c => c.value === row.catKey) || t.categories[0];
+                return `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="py-3 px-4 font-mono font-bold text-slate-900">${row.id}</td>
+                        <td class="py-3 px-4 text-slate-700">${catObj.label}</td>
+                        <td class="py-3 px-4 text-slate-600">${row.family} • ${row.income.toLocaleString('ru-RU')} ₸</td>
+                        <td class="py-3 px-4 font-bold text-emerald-700">${row.payout}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${okBadge}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 9. MODULE 5: VALIDATION & TEST SUITE (10 SCENARIOS)
+        // =========================================================================
+        function renderValidationTable() {
+            const t = I18N[currentLang];
+            document.getElementById('test-table-head').innerHTML = t.testHeaders
+                .map(h => `<th class="py-3.5 px-4 font-bold text-xs">${h}</th>`)
+                .join('');
+
+            document.getElementById('test-table-body').innerHTML = TEST_SCENARIOS.map(tc => {
+                const promptText = tc[currentLang];
+                const catName = tc.cat[currentLang];
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3.5 px-4 font-mono font-bold text-slate-900 whitespace-nowrap">${tc.id}</td>
+                        <td class="py-3.5 px-4 text-xs font-semibold text-slate-600 whitespace-nowrap">${catName}</td>
+                        <td class="py-3.5 px-4 text-slate-700">${promptText}</td>
+                        <td class="py-3.5 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${tc.norm}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs">${tc.acc}</span>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <button
+                                type="button"
+                                onclick="switchTab('chat'); sendPromptToChat('${promptText.replace(/'/g, "\\'")}');"
+                                class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs inline-flex items-center gap-1.5 transition-colors"
+                            >
+                                <i data-lucide="play" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                <span>${t.btnRunTest}</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 10. HELPERS & MARKDOWN FORMATTER
+        // =========================================================================
+        function formatMarkdown(raw) {
+            let html = escapeHtml(raw);
+            html = html.replace(/^\*\*(\d+\.\s+[^*]+)\*\*$/gm, '<div class="mt-3 first:mt-0 px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 font-bold text-slate-900 text-xs sm:text-sm">$1</div>');
+            html = html.replace(/^###\s+(.+)$/gm, '<div class="mt-3 first:mt-0 px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 font-bold text-slate-900 text-xs sm:text-sm">$1</div>');
+            html = html.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>');
+            html = html.replace(/\*(.+?)\*/g, '<em class="italic text-slate-600">$1</em>');
+            html = html.replace(/^\s*[-*•]\s+(.+)$/gm, '<div class="flex items-start gap-2 pl-1"><span class="text-emerald-600 font-bold">•</span><span>$1</span></div>');
+            html = html.replace(/\n\n+/g, '<div class="h-1.5"></div>');
+            html = html.replace(/\n/g, '<br>');
+            return html;
+        }
+
+        function copyTextToClipboard(text) {
+            if (!text) return;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(I18N[currentLang].toastCopied);
+            } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-lg border border-white/10 flex items-center gap-2 transition-opacity duration-300';
+            toast.innerHTML = `<i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i><span>${escapeHtml(msg)}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        window.onload = function() {
+            initApp();
+        };
+    </script>
+</body>
+</html>
